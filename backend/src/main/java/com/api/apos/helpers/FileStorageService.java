@@ -11,8 +11,8 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.api.apos.exception.AppException;
-import com.api.apos.exception.ErrorCode;
+import com.api.apos.middleware.AppException;
+import com.api.apos.middleware.GenericErrors;
 
 @Service
 public class FileStorageService {
@@ -33,7 +33,7 @@ public class FileStorageService {
 
         // Validar que exista el archivo
         if (file == null || file.isEmpty()) {
-            throw new AppException(ErrorCode.ERROR_ALMACENANDO_ARCHIVO_ARCHIVO_VACIO);
+            throw new AppException(GenericErrors.ERROR_ALMACENANDO_ARCHIVO_ARCHIVO_VACIO);
         }
 
         // Obtener extensión del archivo original
@@ -77,7 +77,7 @@ public class FileStorageService {
         Resource resource = new UrlResource(path.toUri());
 
         if (!resource.exists()) {
-            throw new AppException(ErrorCode.ARCHIVO_NO_ENCONTRADO);
+            throw new AppException(GenericErrors.ERROR_ALMACENANDO_ARCHIVO_ARCHIVO_NO_ENCONTRADO);
         }
 
         return resource;
