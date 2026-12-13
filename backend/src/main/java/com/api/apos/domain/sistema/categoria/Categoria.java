@@ -1,0 +1,27 @@
+package com.api.apos.domain.sistema.categoria;
+
+import com.api.apos.domain.sistema.categoria.enums.TipoCategoria;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+
+@Entity
+@Table(name = "categorias")
+@AllArgsConstructor
+@Builder
+@Data
+public class Categoria {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String nombre;
+    private TipoCategoria tipo;
+
+}

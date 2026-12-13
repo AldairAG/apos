@@ -22,7 +22,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import com.api.apos.domain.identidad.usuario.UsuarioService;
+import com.api.apos.domain.identidad.auth.AuthService;
 import com.api.apos.helpers.JwtHelper;
 import com.api.apos.security.JwtAuthenticationFilter;
 
@@ -37,8 +37,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    AuthenticationProvider authenticationProvider(UsuarioService usuarioService, PasswordEncoder passwordEncoder) {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(a);
+    AuthenticationProvider authenticationProvider(AuthService authService, PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(authService);
         authProvider.setPasswordEncoder(passwordEncoder);
         return authProvider;
     }
@@ -49,8 +49,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtAuthenticationFilter jwtAuthenticationFilter(JwtHelper jwtHelper, UsuarioService usuarioService) {
-        return new JwtAuthenticationFilter(jwtHelper, usuarioService);
+    JwtAuthenticationFilter jwtAuthenticationFilter(JwtHelper jwtHelper, AuthService authService) {
+        return new JwtAuthenticationFilter(jwtHelper, authService);
     }
 
     @Bean

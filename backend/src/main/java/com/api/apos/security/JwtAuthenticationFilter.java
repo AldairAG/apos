@@ -12,7 +12,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.api.apos.domain.identidad.usuario.UsuarioService;
+import com.api.apos.domain.identidad.auth.AuthService;
 import com.api.apos.helpers.JwtHelper;
 
 import java.io.IOException;
@@ -21,7 +21,7 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtHelper jwtHelper;
-    private final UsuarioService usuarioService;
+    private final AuthService authService;
 
     @Override
     protected void doFilterInternal(
@@ -49,7 +49,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // Si el email no es null y no hay autenticación en el contexto
             if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                UserDetails userDetails = usuarioService.loadUserByUsername(email);
+                UserDetails userDetails = authService.loadUserByUsername(email);
 
                 // Validar el token
                 if (jwtHelper.isTokenValid(jwt, userDetails)) {
