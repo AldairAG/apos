@@ -1,15 +1,15 @@
-import { useAuth } from '@/features/usuario/auth/presentation/hook/useAuth';
+import { obtenerRutaSegunRol } from '@/features/identidad/auth/infrastructure/auth.helpers';
+import { useAuth } from '@/features/identidad/auth/presentation/hooks/useAuth';
 import { ROUTES } from '@/routes/routes';
 import { Redirect } from 'expo-router';
 
 export default function IndexScreen() {
-  const { verificarInicioSesion } = useAuth();
+  const { token, verificarInicioSesion } = useAuth();
 
-  if (verificarInicioSesion()) {
-    console.log('Usuario autenticado, redirigiendo a dashboard...');
-    // Si está autenticado, redirigir según su rol
-    return <Redirect href={ROUTES.ADMIN.HOME} />;
+  if (verificarInicioSesion() && token) {
+    const rutaInicial = obtenerRutaSegunRol(token);
+    return <Redirect href={rutaInicial as any} />;
   }
-  // Si no está autenticado, ir al login
+
   return <Redirect href={ROUTES.LOGIN} />;
 }

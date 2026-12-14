@@ -1,3 +1,72 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    /* Paleta POS moderna — Índigo profundo + Esmeralda/Ámbar + Neutros Slate */
+    --color-primary: 30 58 138;             /* #1E3A8A */
+    --color-primary-hover: 37 99 235;       /* #2563EB */
+    --color-primary-container: 219 234 254; /* #DBEAFE */
+    --color-on-primary: 255 255 255;        /* #FFFFFF */
+
+    --color-secondary: 15 23 42;            /* #0F172A */
+    --color-secondary-container: 226 232 240; /* #E2E8F0 */
+    --color-on-secondary: 255 255 255;      /* #FFFFFF */
+
+    --color-success: 5 150 105;             /* #059669 */
+    --color-success-container: 209 250 229; /* #D1FAE5 */
+    --color-on-success: 6 78 59;            /* #064E3B */
+
+    --color-warning: 217 119 6;             /* #D97706 */
+    --color-warning-container: 254 243 199; /* #FEF3C7 */
+    --color-on-warning: 120 53 15;          /* #78350F */
+
+    --color-danger: 220 38 38;              /* #DC2626 */
+    --color-danger-container: 254 226 226;  /* #FEE2E2 */
+    --color-on-danger: 127 29 29;           /* #7F1D1D */
+
+    --color-surface: 248 250 252;           /* #F8FAFC */
+    --color-surface-card: 255 255 255;      /* #FFFFFF */
+    --color-surface-muted: 241 245 249;     /* #F1F5F9 */
+    --color-border: 226 232 240;            /* #E2E8F0 */
+    --color-border-strong: 203 213 225;     /* #CBD5E1 */
+
+    --color-ink: 15 23 42;                  /* #0F172A */
+    --color-ink-secondary: 71 85 105;       /* #475569 */
+    --color-ink-muted: 148 163 184;         /* #94A3B8 */
+  }
+
+  .dark {
+    --color-primary: 96 165 250;            /* #60A5FA */
+    --color-primary-hover: 147 197 253;     /* #93C5FD */
+    --color-primary-container: 30 58 138;   /* #1E3A8A */
+    --color-on-primary: 15 23 42;           /* #0F172A */
+
+    --color-secondary: 226 232 240;         /* #E2E8F0 */
+    --color-secondary-container: 30 41 59;  /* #1E293B */
+    --color-on-secondary: 15 23 42;         /* #0F172A */
+
+    --color-success: 52 211 153;            /* #34D399 */
+    --color-success-container: 6 78 59;     /* #064E3B */
+    --color-on-success: 209 250 229;        /* #D1FAE5 */
+
+    --color-warning: 251 191 36;            /* #FBBF24 */
+    --color-warning-container: 120 53 15;   /* #78350F */
+    --color-on-warning: 254 243 199;        /* #FEF3C7 */
+
+    --color-danger: 248 113 113;            /* #F87171 */
+    --color-danger-container: 127 29 29;    /* #7F1D1D */
+    --color-on-danger: 254 226 226;         /* #FEE2E2 */
+
+    --color-surface: 15 23 42;              /* #0F172A */
+    --color-surface-card: 30 41 59;         /* #1E293B */
+    --color-surface-muted: 51 65 85;        /* #334155 */
+    --color-border: 51 65 85;               /* #334155 */
+    --color-border-strong: 71 85 105;       /* #475569 */
+
+    --color-ink: 248 250 252;               /* #F8FAFC */
+    --color-ink-secondary: 203 213 225;     /* #CBD5E1 */
+    --color-ink-muted: 148 163 184;         /* #94A3B8 */
+  }
+}

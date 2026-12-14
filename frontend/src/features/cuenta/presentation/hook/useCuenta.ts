@@ -1,4 +1,4 @@
-import { removerCuenta } from "@/features/usuario/usuario/store/usuario.slice";
+import { removerCuenta } from "@/features/identidad/usuario/store/usuario.slice";
 import { AppDispatch } from "@/store";
 import { useDispatch } from "react-redux";
 import { desactivarCuentaThunk } from "../../aplication/usecase/DesactivarCuentaThunk";

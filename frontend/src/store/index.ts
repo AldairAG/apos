@@ -16,9 +16,9 @@ import movimientoReducer from '../features/movimiento/store/MovimientoSlice';
 import posReducer from '../features/pos/store/pos.slice';
 import productoReducer from '../features/productos/store/producto.slice';
 import recetaReducer from '../features/receta/store/receta.slice';
-import sucursalReducer from '../features/sucursal/store/sucursal.slice';
-import authReducer from '../features/usuario/auth/store/auth.slice';
-import usuarioReducer from '../features/usuario/usuario/store/usuario.slice';
+import sucursalReducer from '../features/identidad/sucursal/store/sucursal.slice';
+import authReducer from '../features/identidad/auth/store/auth.slice';
+import usuarioReducer from '../features/identidad/usuario/store/usuario.slice';
 
 const persistConfig = {
     key: 'root',

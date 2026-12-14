@@ -12,21 +12,23 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "materiales")
 @AllArgsConstructor
+@NoArgsConstructor
 @Builder
 @Data
 public class Material {
     
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -53,8 +55,7 @@ public class Material {
     @OneToMany(mappedBy = "material")
     private List<Ingrediente> ingredientes;
 
-    @ManyToOne
-    @JoinColumn(name = "existencia_id")
+    @OneToMany(mappedBy = "material")
     private List<Existencia> existencias;
 
 }

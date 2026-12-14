@@ -13,7 +13,7 @@ import {
     PaymentMethods,
     SplitPayment,
 } from "../components";
-import { useSucursal } from "@/features/sucursal/presentation/hook/useSucursal";
+import { useSucursal } from "@/features/identidad/sucursal/presentation/hooks/useSucursal";
 import { moneda } from "@/helpers/FormatHelpers";
 
 type VistaPos = "nueva" | "ordenes";

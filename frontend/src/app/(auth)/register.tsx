@@ -1,4 +1,4 @@
-import RegistroScreen from "../../features/usuario/auth/presentation/screens/RegistroScreen";
+import RegistroScreen from '@/features/identidad/auth/presentation/screens/RegistroScreen';
 
 export default function RegistroPage() {
   return <RegistroScreen />;

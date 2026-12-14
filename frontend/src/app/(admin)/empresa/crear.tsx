@@ -1,7 +1,5 @@
-import CrearEmpresaScreen from "../../../features/empresa/presentation/screens/CrearEmpresaScreen";
+import CrearEmpresaScreen from '@/features/identidad/empresa/presentation/screens/CrearEmpresaScreen';
 
-export default function CrearEmpresa() {
-  return (
-    <CrearEmpresaScreen />
-  );
+export default function CrearEmpresaPage() {
+  return <CrearEmpresaScreen />;
 }

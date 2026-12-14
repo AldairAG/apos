@@ -1,5 +1,5 @@
-import AdminHomeScreen from '../../features/usuario/usuario/presentation/screens/AdminHomeScreen';
+import AdminHomeScreen from '@/features/identidad/usuario/presentation/screens/AdminHomeScreen';
 
-export default function admin_home() {
+export default function AdminHomePage() {
   return <AdminHomeScreen />;
 }

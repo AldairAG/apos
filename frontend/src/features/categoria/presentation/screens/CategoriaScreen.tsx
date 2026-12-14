@@ -6,7 +6,7 @@ import { ActivityIndicator, FlatList, Modal, Pressable, Text, TextInput, View } 
 import * as Yup from "yup";
 import type { CategoriaDto } from "../../domain/types/categoria.types";
 import { useCategoria } from "../hook/useCategoria";
-import { useUsuario } from "@/features/usuario/usuario/hook/useUsuario";
+import { useUsuario } from "@/features/identidad/usuario/presentation/hooks/useUsuario";
 
 interface CategoriaForm {
     nombre: string;

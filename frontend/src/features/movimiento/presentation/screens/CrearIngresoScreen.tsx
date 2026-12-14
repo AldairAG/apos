@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, Modal, FlatList } from "react-native"
 import { Formik, FormikHelpers } from "formik";
 import * as Yup from "yup";
 import { CategoriaMovimiento } from "../../domain/enum/CategoriaMovimiento";
-import { useUsuario } from "@/features/usuario/usuario/hook/useUsuario";
+import { useUsuario } from "@/features/identidad/usuario/presentation/hooks/useUsuario";
 import { useMovimientos } from "../hook/useMovimientos";
 import { dateStringToLocateDateTime } from "@/helpers/TimeHelpers";
 import { useLocalSearchParams } from "expo-router";

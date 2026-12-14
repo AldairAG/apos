@@ -1,6 +1,6 @@
 /**
- * Definición de rutas de la aplicación POS
- * Basado en el mapa de navegación del sistema
+ * Definición de rutas de la aplicación APOS
+ * Alineado con los roles del backend (`com.api.apos.domain.identidad.usuario.enums.Rol`).
  */
 
 export const ROUTES = {
@@ -12,6 +12,9 @@ export const ROUTES = {
   // Módulo de Administración del Sistema
   ADMIN: {
     HOME: '/admin_home',
+    EMPRESA: {
+      CREAR: '/empresa/crear',
+    },
     MOVIMIENTOS: {
       CREAR_GASTO: '/movimientos/admin_crear_gasto',
       CREAR_INGRESO: '/movimientos/admin_crear_ingreso',
@@ -35,7 +38,6 @@ export const ROUTES = {
     CATEGORIAS: {
       PANEL: '/categorias/categoria',
     },
-
   },
 
   SUCURSAL: {
@@ -48,7 +50,6 @@ export const ROUTES = {
     MESAS: 'mesas',
     ORDENES: 'ordenes',
     CONFIGURACION: 'configuracion',
-
   },
 
   ADMIN_SUCURSAL: {
@@ -59,14 +60,8 @@ export const ROUTES = {
     HOME: '/pos_home',
     PRODUCTOS: '/pos_productos',
   },
-
 } as const;
 
-/**
- * Módulos disponibles dentro del contexto de una sucursal ([sucursalId]).
- * Usado por el layout de sucursal para las tabs de navegación y por el
- * selector de sucursal para conservar el módulo actual al cambiar de sucursal.
- */
 export const MODULOS_SUCURSAL = [
   { key: ROUTES.SUCURSAL.DASHBOARD, label: 'Panel' },
   { key: ROUTES.SUCURSAL.INVENTARIO, label: 'Inventario' },
@@ -75,12 +70,8 @@ export const MODULOS_SUCURSAL = [
   { key: ROUTES.SUCURSAL.ORDENES, label: 'Órdenes' },
 ] as const;
 
-export type ModuloSucursalKey = typeof MODULOS_SUCURSAL[number]['key'];
+export type ModuloSucursalKey = (typeof MODULOS_SUCURSAL)[number]['key'];
 
-/**
- * Construye la ruta de un módulo para una sucursal específica.
- * Sin módulo (o 'dashboard') apunta al panel principal de la sucursal.
- */
 export const rutaSucursal = (
   sucursalId: string | number,
   modulo?: ModuloSucursalKey
@@ -90,72 +81,89 @@ export const rutaSucursal = (
     : `/sucursal/${sucursalId}`;
 
 /**
- * Roles del sistema
+ * Roles del sistema (única fuente de verdad alineada al backend Java).
  */
 export enum Rol {
-  ADMINISTRADOR = 'ROLE_ADMINISTRADOR',
-  GERENTE = 'ROLE_GERENTE',
-  MESERO = 'ROLE_MESERO',
-  COCINA = 'ROLE_COCINA',
+  ADMINISTRADOR = 'ADMINISTRADOR',
+  GERENTE = 'GERENTE',
+  MESERO = 'MESERO',
+  COCINA = 'COCINA',
+  SIN_ROL = 'SIN_ROL',
 }
 
-/**
- * Configuración de permisos por rol
- * Define qué rutas puede acceder cada rol
- */
-export const PERMISOS_POR_ROL: Record<string, string[]> = {
-  // ADMINISTRADOR: Acceso total a todas las funcionalidades
-  [Rol.ADMINISTRADOR]: [
-    // Administración
-    ROUTES.ADMIN.HOME,
-  ],
-
-  // GERENTE: Configuración, productos, inventario y reportes (no administración de usuarios)
-  [Rol.GERENTE]: [
-
-  ],
-
-  // MESERO: Órdenes, mesas y caja (operaciones de punto de venta)
-  [Rol.MESERO]: [
-
-    // Caja (solo cobro)
-  ],
-
-  // COCINA: Pantalla de cocina y producción
-  [Rol.COCINA]: [
-
-  ],
+export const normalizarRol = (rol: string | null | undefined): Rol | null => {
+  if (!rol) return null;
+  const clean = rol.replace(/^ROLE_/i, '').toUpperCase();
+  if (Object.values(Rol).includes(clean as Rol)) {
+    return clean as Rol;
+  }
+  return null;
 };
 
-/**
- * Obtiene la ruta inicial según el rol del usuario
- */
-export const obtenerRutaInicialPorRol = (rol: string | null): string => {
-  if (!rol) return ROUTES.LOGIN;
+export const PERMISOS_POR_ROL: Record<Rol, string[]> = {
+  [Rol.ADMINISTRADOR]: [
+    ROUTES.ADMIN.HOME,
+    ROUTES.ADMIN.EMPRESA.CREAR,
+    ROUTES.ADMIN.MOVIMIENTOS.CREAR_GASTO,
+    ROUTES.ADMIN.MOVIMIENTOS.CREAR_INGRESO,
+    ROUTES.ADMIN.MOVIMIENTOS.CREAR_COMPRA,
+    ROUTES.ADMIN.RECETAS.PANEL,
+    ROUTES.ADMIN.RECETAS.CREAR,
+    ROUTES.ADMIN.MATERIALES.PANEL,
+    ROUTES.ADMIN.MATERIALES.CREAR,
+    ROUTES.ADMIN.MODIFICADORES.PANEL,
+    ROUTES.ADMIN.MODIFICADORES.CREAR,
+    ROUTES.ADMIN.PRODUCTOS.PANEL,
+    ROUTES.ADMIN.CATEGORIAS.PANEL,
+    ROUTES.ADMIN_SUCURSAL.SELECCIONAR,
+    ROUTES.POS.HOME,
+    ROUTES.POS.PRODUCTOS,
+  ],
+  [Rol.GERENTE]: [
+    ROUTES.ADMIN.HOME,
+    ROUTES.ADMIN.PRODUCTOS.PANEL,
+    ROUTES.ADMIN.CATEGORIAS.PANEL,
+    ROUTES.ADMIN.MATERIALES.PANEL,
+    ROUTES.ADMIN.RECETAS.PANEL,
+    ROUTES.ADMIN_SUCURSAL.SELECCIONAR,
+    ROUTES.POS.HOME,
+    ROUTES.POS.PRODUCTOS,
+  ],
+  [Rol.MESERO]: [
+    ROUTES.POS.HOME,
+    ROUTES.POS.PRODUCTOS,
+    ROUTES.ADMIN_SUCURSAL.SELECCIONAR,
+  ],
+  [Rol.COCINA]: [ROUTES.ADMIN_SUCURSAL.SELECCIONAR, ROUTES.POS.HOME],
+  [Rol.SIN_ROL]: [ROUTES.ADMIN.HOME],
+};
 
-  switch (rol) {
+export const obtenerRutaInicialPorRol = (rol: string | null): string => {
+  const rolNormalizado = normalizarRol(rol);
+  if (!rolNormalizado) return ROUTES.LOGIN;
+
+  switch (rolNormalizado) {
     case Rol.ADMINISTRADOR:
-      return ROUTES.ADMIN.HOME;
     case Rol.GERENTE:
-      return ROUTES.INDEX;
+      return ROUTES.ADMIN.HOME;
     case Rol.MESERO:
-      return ROUTES.ADMIN.HOME;
     case Rol.COCINA:
-      return ROUTES.ADMIN.HOME;
+      return ROUTES.POS.HOME;
+    case Rol.SIN_ROL:
     default:
-      return ROUTES.INDEX;
+      return ROUTES.ADMIN.HOME;
   }
 };
 
-/**
- * Verifica si un usuario tiene permiso para acceder a una ruta
- */
-export const tienePermisoParaRuta = (rol: string | null, ruta: string): boolean => {
-  if (!rol) return false;
+export const tienePermisoParaRuta = (
+  rol: string | null,
+  ruta: string
+): boolean => {
+  const rolNormalizado = normalizarRol(rol);
+  if (!rolNormalizado) return false;
 
-  const permisosRol = PERMISOS_POR_ROL[rol];
+  const permisosRol = PERMISOS_POR_ROL[rolNormalizado];
   if (!permisosRol) return false;
 
   return permisosRol.includes(ruta);
 };
-

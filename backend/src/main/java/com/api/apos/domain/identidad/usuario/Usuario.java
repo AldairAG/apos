@@ -1,6 +1,6 @@
 package com.api.apos.domain.identidad.usuario;
 
-import com.api.apos.enums.Rol;
+import com.api.apos.domain.identidad.usuario.enums.Rol;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

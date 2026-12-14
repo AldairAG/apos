@@ -2,7 +2,7 @@ package com.api.apos.dto.request;
 
 import java.time.LocalDateTime;
 
-import com.api.apos.enums.Rol;
+import com.api.apos.domain.identidad.usuario.enums.Rol;
 
 import lombok.Data;
 

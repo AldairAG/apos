@@ -1,6 +1,6 @@
 import SucursalModuleTabs from "@/features/sucursal/presentation/components/SucursalModuleTabs";
 import SucursalSwitcher from "@/features/sucursal/presentation/components/SucursalSwitcher";
-import { useSucursal } from "@/features/sucursal/presentation/hook/useSucursal";
+import { useSucursal } from "@/features/identidad/sucursal/presentation/hooks/useSucursal";
 import { MODULOS_SUCURSAL, ModuloSucursalKey } from "@/routes/routes";
 import { Stack, useLocalSearchParams, usePathname } from "expo-router";
 import { useEffect } from "react";

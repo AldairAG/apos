@@ -6,11 +6,14 @@ import com.api.apos.domain.inventario.materiales.Material;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * Tabla que representa la existencia de un material en una sucursal específica.
@@ -21,18 +24,22 @@ import lombok.Data;
 @Entity
 @Table(name = "existencias")
 @AllArgsConstructor
+@NoArgsConstructor
 @Builder
 @Data
 public class Existencia {
 
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private Double cantidadDisponible;
 
-    @OneToMany(mappedBy = "existencia")
+    @ManyToOne
+    @JoinColumn(name = "sucursal_id")
     private Sucursal sucursal;
 
-    @OneToMany(mappedBy = "existencia")
+    @ManyToOne
+    @JoinColumn(name = "material_id")
     private Material material;
 }
