@@ -1,8 +1,11 @@
 package com.api.apos.domain.financiero.cuenta;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import com.api.apos.domain.financiero.cuenta.enums.TipoCuenta;
+import com.api.apos.domain.financiero.gasto.Egreso;
+import com.api.apos.domain.financiero.ingreso.Ingreso;
 import com.api.apos.domain.identidad.empresa.Empresa;
 
 import jakarta.persistence.CascadeType;
@@ -10,6 +13,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -36,4 +40,10 @@ public class Cuenta {
     
     @ManyToOne(cascade = CascadeType.ALL)
     private Empresa empresa;
+
+    @OneToMany(mappedBy = "cuenta", cascade = CascadeType.ALL)
+    private List<Egreso> gastos;
+
+    @OneToMany(mappedBy = "cuenta", cascade = CascadeType.ALL)
+    private List<Ingreso> ingresos;
 }

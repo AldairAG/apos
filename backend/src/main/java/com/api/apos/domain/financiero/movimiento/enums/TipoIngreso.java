@@ -1,10 +1,6 @@
 package com.api.apos.domain.financiero.movimiento.enums;
 
-public enum TipoMovimiento {
+public enum TipoIngreso {
     ENTRADA,
-    SALIDA,
-    TRANSFERENCIA,
     VENTA,
-    COMPRA,
-    GASTO,
 }

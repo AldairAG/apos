@@ -1,0 +1,50 @@
+package com.api.apos.domain.financiero.gasto;
+
+import com.api.apos.domain.financiero.corte_caja.CorteCaja;
+import com.api.apos.domain.financiero.cuenta.Cuenta;
+import com.api.apos.domain.financiero.movimiento.Movimiento;
+import com.api.apos.domain.financiero.movimiento.enums.TipoEgreso;
+import com.api.apos.domain.sistema.categoria.Categoria;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+
+@Entity
+@Table(name = "egresos")
+@AllArgsConstructor
+@Builder
+@Data
+public class Egreso {
+
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private Long materialId;
+
+    private TipoEgreso tipoEgreso;
+
+    @ManyToOne
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
+
+    @ManyToOne
+    @JoinColumn(name = "cuenta_id")
+    private Cuenta cuenta;
+
+    @OneToOne
+    @JoinColumn(name = "movimiento_id")
+    private Movimiento movimiento;
+
+    @ManyToOne
+    @JoinColumn(name = "corte_caja_id")
+    private CorteCaja corteCaja;
+
+}
