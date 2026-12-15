@@ -14,10 +14,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.api.apos.aplication.identidad.empresa.dto.EmpresaDTO;
+import com.api.apos.aplication.identidad.empresa.dto.UnirseEmpresaRequest;
 import com.api.apos.aplication.identidad.empresa.query.GetEmpresaByIdQuery;
 import com.api.apos.aplication.identidad.empresa.query.ListEmpresasQuery;
 import com.api.apos.aplication.identidad.empresa.usecase.CreateEmpresaUseCase;
 import com.api.apos.aplication.identidad.empresa.usecase.DeleteEmpresaUseCase;
+import com.api.apos.aplication.identidad.empresa.usecase.JoinEmpresaByCodigoUseCase;
 import com.api.apos.aplication.identidad.empresa.usecase.UpdateEmpresaUseCase;
 import com.api.apos.helpers.ApiResponseWrapper;
 
@@ -32,6 +34,7 @@ public class EmpresaController {
     private final ListEmpresasQuery listEmpresasQuery;
     private final GetEmpresaByIdQuery getEmpresaByIdQuery;
     private final CreateEmpresaUseCase createEmpresaUseCase;
+    private final JoinEmpresaByCodigoUseCase joinEmpresaByCodigoUseCase;
     private final UpdateEmpresaUseCase updateEmpresaUseCase;
     private final DeleteEmpresaUseCase deleteEmpresaUseCase;
 
@@ -49,6 +52,13 @@ public class EmpresaController {
     public ResponseEntity<ApiResponseWrapper<EmpresaDTO>> create(@Valid @RequestBody EmpresaDTO dto) {
         EmpresaDTO created = createEmpresaUseCase.execute(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponseWrapper.success(created));
+    }
+
+    @PostMapping("/unirse")
+    public ResponseEntity<ApiResponseWrapper<EmpresaDTO>> joinByCodigo(
+            @Valid @RequestBody UnirseEmpresaRequest request) {
+        EmpresaDTO empresa = joinEmpresaByCodigoUseCase.execute(request);
+        return ResponseEntity.ok(ApiResponseWrapper.success(empresa));
     }
 
     @PutMapping("/{id}")

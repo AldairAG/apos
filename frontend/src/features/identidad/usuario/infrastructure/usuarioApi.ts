@@ -7,7 +7,7 @@ import {
 
 export const usuarioApi = {
   obtenerActual: (): Promise<ApiResponse<UsuarioDto>> =>
-    api.get<UsuarioDto>(`${USUARIO_BASE_PATH}`),
+    api.get<UsuarioDto>(`${USUARIO_BASE_PATH}/actual`),
 
   desactivarActual: (): Promise<ApiResponse<void>> =>
     api.delete<void>(`${USUARIO_BASE_PATH}/actual`),

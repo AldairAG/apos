@@ -2,6 +2,7 @@ package com.api.apos.aplication.identidad.usuario.dto;
 
 import java.time.LocalDateTime;
 
+import com.api.apos.aplication.identidad.empresa.dto.EmpresaDTO;
 import com.api.apos.domain.identidad.usuario.enums.Rol;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -34,4 +35,6 @@ public class UsuarioDTO {
     private LocalDateTime ultimoAcceso;
     private Long sucursalId;
     private Rol rol;
+    
+    private EmpresaDTO empresa;
 }

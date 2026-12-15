@@ -16,12 +16,11 @@ import lombok.RequiredArgsConstructor;
 public class ListUsuariosQuery {
 
     private final UsuarioRepository usuarioRepository;
-    private final UsuarioMapper usuarioMapper;
 
     @Transactional(readOnly = true)
     public List<UsuarioDTO> execute() {
         return usuarioRepository.findByActiveTrue().stream()
-                .map(usuarioMapper::toDto)
+                .map(UsuarioMapper::toDto)
                 .toList();
     }
 }

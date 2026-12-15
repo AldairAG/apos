@@ -16,12 +16,11 @@ import lombok.RequiredArgsConstructor;
 public class ListEmpresasQuery {
 
     private final EmpresaRepository empresaRepository;
-    private final EmpresaMapper empresaMapper;
 
     @Transactional(readOnly = true)
     public List<EmpresaDTO> execute() {
         return empresaRepository.findAll().stream()
-                .map(empresaMapper::toDto)
+                .map(EmpresaMapper::toDto)
                 .toList();
     }
 }

@@ -4,16 +4,22 @@ import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Component;
 
+import com.api.apos.aplication.identidad.empresa.EmpresaMapper;
+import com.api.apos.aplication.identidad.empresa.dto.EmpresaDTO;
 import com.api.apos.aplication.identidad.usuario.dto.UsuarioDTO;
 import com.api.apos.domain.identidad.usuario.Usuario;
 
 @Component
 public class UsuarioMapper {
 
-    public UsuarioDTO toDto(Usuario usuario) {
+    public static UsuarioDTO toDto(Usuario usuario) {
         if (usuario == null) {
             return null;
         }
+
+        
+        EmpresaDTO empresa = EmpresaMapper.toDto(usuario.getEmpresa());
+
         return UsuarioDTO.builder()
                 .id(usuario.getId())
                 .nombre(usuario.getNombre())
@@ -26,6 +32,7 @@ public class UsuarioMapper {
                 .ultimoAcceso(usuario.getUltimoAcceso())
                 .sucursalId(usuario.getSucursalId())
                 .rol(usuario.getRol())
+                .empresa(empresa)
                 .build();
     }
 

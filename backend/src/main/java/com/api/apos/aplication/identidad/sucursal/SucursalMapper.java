@@ -9,7 +9,7 @@ import com.api.apos.domain.identidad.sucursal.Sucursal;
 @Component
 public class SucursalMapper {
 
-    public SucursalDTO toDto(Sucursal sucursal) {
+    public static SucursalDTO toDto(Sucursal sucursal) {
         if (sucursal == null) {
             return null;
         }
@@ -20,7 +20,7 @@ public class SucursalMapper {
                 .build();
     }
 
-    public Sucursal toEntity(SucursalDTO dto, Empresa empresa) {
+    public static Sucursal toEntity(SucursalDTO dto, Empresa empresa) {
         return Sucursal.builder()
                 .nombre(dto.getNombre().trim())
                 .empresa(empresa)

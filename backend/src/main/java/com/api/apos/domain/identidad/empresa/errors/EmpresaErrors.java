@@ -5,7 +5,8 @@ import org.springframework.http.HttpStatus;
 import com.api.apos.middleware.AppError;
 
 public enum EmpresaErrors implements AppError {
-    EMPRESA_NOT_FOUND("EMPRESA_NOT_FOUND", "Empresa no encontrada", HttpStatus.NOT_FOUND);
+    EMPRESA_NOT_FOUND("EMPRESA_NOT_FOUND", "Empresa no encontrada", HttpStatus.NOT_FOUND),
+    CODIGO_INVALIDO("CODIGO_INVALIDO", "Código de empresa inválido o no encontrado", HttpStatus.NOT_FOUND);
 
     private final String code;
     private final String message;

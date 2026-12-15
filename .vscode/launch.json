@@ -2,29 +2,38 @@
   "version": "0.2.0",
   "configurations": [
     {
-      // 🚀 Backend Spring Boot
+      "name": "Backend",
       "type": "java",
-      "name": "Spring Boot-Application<apos>",
       "request": "launch",
-      "cwd": "${workspaceFolder}/backend", 
+      "cwd": "${workspaceFolder}/backend",
       "mainClass": "com.api.apos.AposApplication",
       "projectName": "apos",
       "args": "",
       "envFile": "${workspaceFolder}/.env"
     },
     {
-      // 📱 Expo Web
-      "name": "Debug Expo Web",
+      "name": "Frontend",
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:8081",
       "webRoot": "${workspaceFolder}/frontend",
       "sourceMaps": true,
+      "preLaunchTask": "Expo Web: Start",
       "sourceMapPathOverrides": {
         "webpack:///./~/*": "${workspaceFolder}/frontend/node_modules/*",
         "webpack:///./*": "${workspaceFolder}/frontend/*",
         "webpack:///*": "*"
       }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Fullstack: Backend + Frontend",
+      "configurations": [
+        "Backend",
+        "Frontend"
+      ],
+      "stopAll": true
     }
   ]
 }

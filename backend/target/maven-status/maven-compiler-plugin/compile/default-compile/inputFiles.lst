@@ -6,12 +6,14 @@ C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\auth\d
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\auth\usecase\LoginUseCase.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\auth\usecase\RegistroUseCase.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\dto\EmpresaDTO.java
+C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\dto\UnirseEmpresaRequest.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\EmpresaController.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\EmpresaMapper.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\query\GetEmpresaByIdQuery.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\query\ListEmpresasQuery.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\usecase\CreateEmpresaUseCase.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\usecase\DeleteEmpresaUseCase.java
+C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\usecase\JoinEmpresaByCodigoUseCase.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\empresa\usecase\UpdateEmpresaUseCase.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\sucursal\dto\SucursalDTO.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\sucursal\query\GetSucursalByIdQuery.java
@@ -22,6 +24,7 @@ C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\sucurs
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\sucursal\usecase\DeleteSucursalUseCase.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\sucursal\usecase\UpdateSucursalUseCase.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\usuario\dto\UsuarioDTO.java
+C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\usuario\query\GetCurrentUser.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\usuario\query\GetUsuarioByIdQuery.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\usuario\query\ListUsuariosBySucursalQuery.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\usuario\query\ListUsuariosQuery.java

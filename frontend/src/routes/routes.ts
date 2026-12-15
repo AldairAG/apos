@@ -135,7 +135,7 @@ export const PERMISOS_POR_ROL: Record<Rol, string[]> = {
     ROUTES.ADMIN_SUCURSAL.SELECCIONAR,
   ],
   [Rol.COCINA]: [ROUTES.ADMIN_SUCURSAL.SELECCIONAR, ROUTES.POS.HOME],
-  [Rol.SIN_ROL]: [ROUTES.ADMIN.HOME],
+  [Rol.SIN_ROL]: [ROUTES.ADMIN.HOME, ROUTES.ADMIN.EMPRESA.CREAR],
 };
 
 export const obtenerRutaInicialPorRol = (rol: string | null): string => {

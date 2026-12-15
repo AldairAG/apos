@@ -16,19 +16,19 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class EmpresaMapper {
 
-    private final SucursalMapper sucursalMapper;
 
-    public EmpresaDTO toDto(Empresa empresa) {
+    public static EmpresaDTO toDto(Empresa empresa) {
         if (empresa == null) {
             return null;
         }
         List<SucursalDTO> sucursales = empresa.getSucursales() != null
-                ? empresa.getSucursales().stream().map(sucursalMapper::toDto).toList()
+                ? empresa.getSucursales().stream().map(SucursalMapper::toDto).toList()
                 : Collections.emptyList();
 
         return EmpresaDTO.builder()
                 .id(empresa.getId())
                 .nombre(empresa.getNombre())
+                .codigo(empresa.getCodigo())
                 .sucursales(sucursales)
                 .build();
     }

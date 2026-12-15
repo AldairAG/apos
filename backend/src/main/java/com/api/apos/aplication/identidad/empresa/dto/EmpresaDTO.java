@@ -21,5 +21,7 @@ public class EmpresaDTO {
     @NotBlank(message = "El nombre de la empresa es obligatorio")
     private String nombre;
 
+    private String codigo;
+
     private List<SucursalDTO> sucursales;
 }

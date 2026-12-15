@@ -16,12 +16,11 @@ import lombok.RequiredArgsConstructor;
 public class ListSucursalesByEmpresaQuery {
 
     private final SucursalRepository sucursalRepository;
-    private final SucursalMapper sucursalMapper;
 
     @Transactional(readOnly = true)
     public List<SucursalDTO> execute(Long empresaId) {
         return sucursalRepository.findByEmpresaId(empresaId).stream()
-                .map(sucursalMapper::toDto)
+                .map(SucursalMapper::toDto)
                 .toList();
     }
 }

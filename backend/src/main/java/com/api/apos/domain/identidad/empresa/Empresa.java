@@ -8,6 +8,7 @@ import com.api.apos.domain.identidad.sucursal.Sucursal;
 import com.api.apos.domain.sistema.categoria.Categoria;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -32,6 +33,9 @@ public class Empresa {
     private Long id;
 
     private String nombre;
+
+    @Column(unique = true, nullable = false, updatable = false, length = 12)
+    private String codigo;
 
 
     @OneToMany(mappedBy = "empresa", cascade = CascadeType.ALL)

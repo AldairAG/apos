@@ -1,6 +1,7 @@
 import type { ApiResponse } from '@/api/apiTypes';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { crearEmpresaThunk } from '../../empresa/application/usecase/crearEmpresa.thunk';
+import { unirseEmpresaThunk } from '../../empresa/application/usecase/unirseEmpresa.thunk';
 import type { EmpresaDto } from '../../empresa/domain/types/empresa.types';
 import { obtenerUsuarioActualThunk } from '../application/query/obtenerUsuarioActual.thunk';
 import type { UsuarioDto } from '../domain/types/usuario.types';
@@ -72,6 +73,24 @@ const usuarioSlice = createSlice({
       .addCase(crearEmpresaThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload ?? 'Error al crear la empresa';
+      })
+      .addCase(unirseEmpresaThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(
+        unirseEmpresaThunk.fulfilled,
+        (state, action: PayloadAction<ApiResponse<EmpresaDto>>) => {
+          if (state.usuario) {
+            state.usuario.empresa = action.payload.data;
+          }
+          state.loading = false;
+          state.error = null;
+        }
+      )
+      .addCase(unirseEmpresaThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload ?? 'Error al unirse a la empresa';
       });
   },
 });
