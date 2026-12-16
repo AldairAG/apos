@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import com.api.apos.aplication.financiero.cuenta.CuentaMapper;
+import com.api.apos.aplication.financiero.cuenta.dto.CuentaDTO;
 import com.api.apos.aplication.identidad.empresa.dto.EmpresaDTO;
 import com.api.apos.aplication.identidad.sucursal.SucursalMapper;
 import com.api.apos.aplication.identidad.sucursal.dto.SucursalDTO;
@@ -25,11 +27,16 @@ public class EmpresaMapper {
                 ? empresa.getSucursales().stream().map(SucursalMapper::toDto).toList()
                 : Collections.emptyList();
 
+        List<CuentaDTO> cuentas = empresa.getCuentas() != null
+                ? empresa.getCuentas().stream().map(CuentaMapper::toDto).toList()
+                : Collections.emptyList();
+
         return EmpresaDTO.builder()
                 .id(empresa.getId())
                 .nombre(empresa.getNombre())
                 .codigo(empresa.getCodigo())
                 .sucursales(sucursales)
+                .cuentas(cuentas)
                 .build();
     }
 

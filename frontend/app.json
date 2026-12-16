@@ -11,6 +11,7 @@
       "icon": "./src/assets/images/expo.icon"
     },
     "android": {
+      "package": "com.appos.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE"
       },

@@ -66,7 +66,10 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "build:android:eas": "powershell -ExecutionPolicy Bypass -File ./scripts/build-android.ps1 -Mode eas -Format apk",
+    "build:android:apk": "powershell -ExecutionPolicy Bypass -File ./scripts/build-android.ps1 -Mode local -Format apk",
+    "build:android:aab": "powershell -ExecutionPolicy Bypass -File ./scripts/build-android.ps1 -Mode local -Format aab"
   },
   "private": true
 }

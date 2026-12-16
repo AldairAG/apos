@@ -1,19 +1,28 @@
 import { AppDispatch, RootState } from "@/store";
+import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { findCajasBySucursalIdThunk } from "../../aplication/query/FindCajasBySucursalId.thunk";
 import { findCorteCajaByCajaIdThunk } from "../../aplication/query/FindCorteCajaByCajaId.thunk";
+import { findHistorialCortesByCajaIdThunk } from "../../aplication/query/FindHistorialCortesByCajaId.thunk";
+import { findMovimientosByCorteIdThunk } from "../../aplication/query/FindMovimientosByCorteId.thunk";
 import { AbrirCajaThunk } from "../../aplication/usecase/AbrirCaja.thunk";
 import { CerrarCajaThunk } from "../../aplication/usecase/CerrarCaja.thunk";
 import { crearCajaThunk } from "../../aplication/usecase/CrearCaja.thunk";
 import { DesactivarCajaThunk } from "../../aplication/usecase/DesactivarCaja.thunk";
-import { CajaDto } from "../../domain/Caja.types";
 import { limpiarCajaSeleccionada, seleccionarCaja } from "../../store/CajaSlice";
 
 const useCaja = () => {
     const dispatch = useDispatch<AppDispatch>();
-    const { cajas, cajaSeleccionadaId, loading, error,corteCaja } = useSelector(
-        (state: RootState) => state.caja
-    );
+    const {
+        cajas,
+        cajaSeleccionadaId,
+        loading,
+        error,
+        corteCaja,
+        historialCortes,
+        ingresosCorte,
+        egresosCorte,
+    } = useSelector((state: RootState) => state.caja);
 
     const sucursalIdActual = useSelector(
         (state: RootState) => state.sucursal.sucursalSeleccionadaId
@@ -21,37 +30,81 @@ const useCaja = () => {
 
     const cajaActual = cajas.find((c) => c.id === cajaSeleccionadaId) ?? null;
 
-    const crearCaja = (nuevaCaja: CajaDto) => {
-        dispatch(crearCajaThunk({ sucursalId: sucursalIdActual!, cajaDto: nuevaCaja }));
-    };
+    const crearCaja = useCallback(
+        async (nombre: string) => {
+            return await dispatch(
+                crearCajaThunk({ sucursalId: sucursalIdActual!, nombre })
+            ).unwrap();
+        },
+        [dispatch, sucursalIdActual]
+    );
 
-    const findCajasBySucursalId = (sucursalId: number) => {
-        dispatch(findCajasBySucursalIdThunk(sucursalId));
-    };
+    const findCajasBySucursalId = useCallback(
+        (sucursalId: number) => {
+            return dispatch(findCajasBySucursalIdThunk(sucursalId));
+        },
+        [dispatch]
+    );
 
-    const handleSeleccionarCaja = (id: number) => {
-        dispatch(seleccionarCaja(id));
-    };
+    const handleSeleccionarCaja = useCallback(
+        (id: number) => {
+            dispatch(seleccionarCaja(id));
+        },
+        [dispatch]
+    );
 
-    const handleLimpiarCajaSeleccionada = () => {
-        dispatch(limpiarCajaSeleccionada());
-    };
+    const handleLimpiarCajaSeleccionada = useCallback(
+        () => {
+            dispatch(limpiarCajaSeleccionada());
+        },
+        [dispatch]
+    );
 
-    const abrirCaja = () => {
-        dispatch(AbrirCajaThunk(cajaSeleccionadaId!));
-    };
+    const abrirCaja = useCallback(
+        async (saldoInicial: number) => {
+            return await dispatch(
+                AbrirCajaThunk({ cajaId: cajaSeleccionadaId!, saldoInicial })
+            ).unwrap();
+        },
+        [dispatch, cajaSeleccionadaId]
+    );
 
-    const cerrarCaja = () => {
-        dispatch(CerrarCajaThunk(cajaSeleccionadaId!));
-    };
+    const cerrarCaja = useCallback(
+        async (efectivoContado?: number) => {
+            return await dispatch(
+                CerrarCajaThunk({ cajaId: cajaSeleccionadaId!, efectivoContado })
+            ).unwrap();
+        },
+        [dispatch, cajaSeleccionadaId]
+    );
 
-    const findCorteCajaActualByCajaId = (cajaId: number) => {
-        dispatch(findCorteCajaByCajaIdThunk(cajaId));
-    }
+    const findCorteCajaActualByCajaId = useCallback(
+        (cajaId: number) => {
+            return dispatch(findCorteCajaByCajaIdThunk(cajaId));
+        },
+        [dispatch]
+    );
 
-    const desactivarCaja = async (cajaId: number) => {
-        await dispatch(DesactivarCajaThunk(cajaId)).unwrap();
-    };
+    const findHistorialCortesByCajaId = useCallback(
+        (cajaId: number) => {
+            return dispatch(findHistorialCortesByCajaIdThunk(cajaId));
+        },
+        [dispatch]
+    );
+
+    const findMovimientosByCorteId = useCallback(
+        (corteCajaId: number) => {
+            return dispatch(findMovimientosByCorteIdThunk(corteCajaId));
+        },
+        [dispatch]
+    );
+
+    const desactivarCaja = useCallback(
+        async (cajaId: number) => {
+            await dispatch(DesactivarCajaThunk(cajaId)).unwrap();
+        },
+        [dispatch]
+    );
 
     return {
         cajas,
@@ -60,6 +113,9 @@ const useCaja = () => {
         loading,
         error,
         corteCaja,
+        historialCortes,
+        ingresosCorte,
+        egresosCorte,
         crearCaja,
         findCajasBySucursalId,
         handleSeleccionarCaja,
@@ -67,11 +123,10 @@ const useCaja = () => {
         abrirCaja,
         cerrarCaja,
         findCorteCajaActualByCajaId,
+        findHistorialCortesByCajaId,
+        findMovimientosByCorteId,
         desactivarCaja,
-        
     };
-
-
 };
 
 export default useCaja;

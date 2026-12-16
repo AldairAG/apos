@@ -8,6 +8,7 @@ import {
   type SucursalFormValues,
 } from '../components/SucursalForm';
 import { useSucursal } from '../hooks/useSucursal';
+import { useUsuario } from '@/features/identidad/usuario/presentation/hooks/useUsuario';
 
 const CrearSucursalScreen = () => {
   const router = useRouter();
@@ -19,12 +20,13 @@ const CrearSucursalScreen = () => {
     setSubmitting(true);
     setErrorApi(null);
     try {
+      
       const result = await crearSucursal({ nombre: values.nombre });
-      if (result.success) {
-        router.back();
-      } else {
+      if (!result.success) {
         setErrorApi(result.error);
+        return;
       }
+      router.back();
     } finally {
       setSubmitting(false);
     }

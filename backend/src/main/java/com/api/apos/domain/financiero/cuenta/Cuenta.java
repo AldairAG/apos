@@ -1,18 +1,24 @@
 package com.api.apos.domain.financiero.cuenta;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.api.apos.domain.financiero.cuenta.enums.TipoCuenta;
+import com.api.apos.domain.financiero.cuenta.errors.CuentaErrors;
 import com.api.apos.domain.financiero.gasto.Egreso;
 import com.api.apos.domain.financiero.ingreso.Ingreso;
 import com.api.apos.domain.identidad.empresa.Empresa;
+import com.api.apos.middleware.AppException;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -35,19 +41,42 @@ public class Cuenta {
 
     private String nombre;
 
+    @Enumerated(EnumType.STRING)
     private TipoCuenta tipo;
 
-    private BigDecimal saldo;
+    @Builder.Default
+    private BigDecimal saldo = BigDecimal.ZERO;
 
-    // Indica si la cuenta es de origen o destino, es decir, si es una cuenta de la que se retira dinero o a la que se deposita dinero
     private Boolean cuentaDestino;
-    
-    @ManyToOne(cascade = CascadeType.ALL)
+
+    @ManyToOne
+    @JoinColumn(name = "empresa_id")
     private Empresa empresa;
 
     @OneToMany(mappedBy = "cuenta", cascade = CascadeType.ALL)
-    private List<Egreso> gastos;
+    @Builder.Default
+    private List<Egreso> gastos = new ArrayList<>();
 
     @OneToMany(mappedBy = "cuenta", cascade = CascadeType.ALL)
-    private List<Ingreso> ingresos;
+    @Builder.Default
+    private List<Ingreso> ingresos = new ArrayList<>();
+
+    public void acreditar(BigDecimal monto) {
+        if (monto == null || monto.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(CuentaErrors.MONTO_INVALIDO);
+        }
+        BigDecimal saldoActual = this.saldo != null ? this.saldo : BigDecimal.ZERO;
+        this.saldo = saldoActual.add(monto);
+    }
+
+    public void debitar(BigDecimal monto) {
+        if (monto == null || monto.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(CuentaErrors.MONTO_INVALIDO);
+        }
+        BigDecimal saldoActual = this.saldo != null ? this.saldo : BigDecimal.ZERO;
+        if (saldoActual.compareTo(monto) < 0) {
+            throw new AppException(CuentaErrors.SALDO_INSUFICIENTE);
+        }
+        this.saldo = saldoActual.subtract(monto);
+    }
 }

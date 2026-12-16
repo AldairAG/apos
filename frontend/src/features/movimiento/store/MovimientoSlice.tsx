@@ -88,8 +88,8 @@ const movimientoSlice = createSlice({
             state.error = action.error.message || "Error";
             state.loading = false;
         });
-        builder.addCase(findCorteCajaByCajaIdThunk.fulfilled,(state, action: PayloadAction<ApiResponse<CorteCajaDto>>) => {
-                state.movimientos = action.payload.data?.movimientos ?? [];
+        builder.addCase(findCorteCajaByCajaIdThunk.fulfilled, (state) => {
+            state.movimientos = [];
         });
         builder.addCase(CerrarCajaThunk.fulfilled, (state) => {
             state.movimientos = [];

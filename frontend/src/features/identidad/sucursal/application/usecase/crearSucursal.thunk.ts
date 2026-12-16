@@ -12,6 +12,7 @@ export const crearSucursalThunk = createAsyncThunk<
   { rejectValue: string }
 >('sucursal/crearSucursal', async (payload, { rejectWithValue }) => {
   try {
+    
     const response = await sucursalApi.crear(payload);
     if (!response.success) {
       return rejectWithValue(response.message);

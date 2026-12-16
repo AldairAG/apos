@@ -23,7 +23,7 @@ export const usePos = () => {
         useSelector((state: RootState) => state.caja);
 
     const cajaAbierta = cajas.find(
-        (caja) => caja.id === cajaSeleccionadaId && caja.estado === EstadoCaja.ABIERTA
+        (caja) => caja.id === cajaSeleccionadaId && caja.estadoCaja === EstadoCaja.ABIERTA
     ) ?? null;
 
     const empresaId = useSelector(
@@ -42,7 +42,7 @@ export const usePos = () => {
         try {
             const respuestaCajas = await dispatch(findCajasBySucursalIdThunk(id)).unwrap();
             const abierta = respuestaCajas.data.find(
-                (caja) => caja.estado === EstadoCaja.ABIERTA
+                (caja) => caja.estadoCaja === EstadoCaja.ABIERTA
             );
             if (!abierta) return false;
             dispatch(seleccionarCaja(abierta.id));

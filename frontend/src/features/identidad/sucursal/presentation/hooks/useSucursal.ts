@@ -6,13 +6,14 @@ import { crearSucursalThunk } from '../../application/usecase/crearSucursal.thun
 import { desactivarSucursalThunk } from '../../application/usecase/desactivarSucursal.thunk';
 import type { CrearSucursalRequest } from '../../domain/types/sucursal.types';
 import { seleccionarSucursal } from '../../store/sucursal.slice';
+import { useUsuario } from '@/features/identidad/usuario/presentation/hooks/useUsuario';
 
 export const useSucursal = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { sucursales, sucursalSeleccionadaId, loading, error } = useSelector(
     (state: RootState) => state.sucursal
   );
-
+  const { usuario } = useUsuario();
   const sucursalActual =
     sucursales.find((s) => s.id === sucursalSeleccionadaId) ?? null;
 
@@ -25,7 +26,10 @@ export const useSucursal = () => {
 
   const crearSucursal = useCallback(
     async (sucursal: CrearSucursalRequest) => {
-      const result = await dispatch(crearSucursalThunk(sucursal));
+      const empresaId = sucursal.empresaId ?? usuario?.empresa?.id;
+      const result = await dispatch(
+        crearSucursalThunk({ ...sucursal, empresaId })
+      );
       if (crearSucursalThunk.fulfilled.match(result)) {
         return { success: true as const, data: result.payload.data };
       }
@@ -34,7 +38,7 @@ export const useSucursal = () => {
         error: (result.payload as string) || 'Error al crear la sucursal',
       };
     },
-    [dispatch]
+    [dispatch, usuario?.empresa?.id]
   );
 
   const findSucursalesByEmpresa = useCallback(() => {

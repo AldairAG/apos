@@ -28,7 +28,7 @@ export const ModalCorte = ({
     gastos: number;
     egresos: number;
     saldoEsperado: number;
-    onCerrarCaja: () => void;
+    onCerrarCaja: (efectivoContado: number) => void;
 })=> {
     const [conteo, setConteo] = useState<Record<number, string>>({});
     const [confirmarConDiferencia, setConfirmarConDiferencia] = useState(false);
@@ -54,7 +54,7 @@ export const ModalCorte = ({
             setConfirmarConDiferencia(true);
             return;
         }
-        onCerrarCaja();
+        onCerrarCaja(efectivoContado);
         setConteo({});
         setConfirmarConDiferencia(false);
     };

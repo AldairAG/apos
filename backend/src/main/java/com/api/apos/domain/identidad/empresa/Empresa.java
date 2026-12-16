@@ -34,7 +34,7 @@ public class Empresa {
 
     private String nombre;
 
-    @Column(unique = true, nullable = false, updatable = false, length = 12)
+    @Column(unique = true, nullable = true, updatable = false, length = 12)
     private String codigo;
 
 

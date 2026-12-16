@@ -1,16 +1,8 @@
 // --- Modal: abrir caja ---
 
 import ModalHeader from "@/components/modal/ModalHeader";
-import { Pressable, Text, View } from "react-native";
-import { Modal } from "react-native";
-
-function formatMoney(value: number): string {
-    return value.toLocaleString("es-MX", {
-        style: "currency",
-        currency: "MXN",
-        minimumFractionDigits: 2,
-    });
-}
+import { useEffect, useState } from "react";
+import { Modal, Pressable, Text, TextInput, View } from "react-native";
 
 function ModalAbrirCaja({
     visible,
@@ -23,8 +15,20 @@ function ModalAbrirCaja({
     onAbrir: (saldoInicial: number) => void;
     saldoInicial: number;
 }) {
+    const [montoTexto, setMontoTexto] = useState(String(saldoInicial ?? 0));
+
+    useEffect(() => {
+        if (visible) {
+            setMontoTexto(String(saldoInicial ?? 0));
+        }
+    }, [visible, saldoInicial]);
+
+    const montoNumerico = Number(montoTexto.replace(",", "."));
+    const montoValido = !isNaN(montoNumerico) && montoNumerico >= 0;
+
     const handleAbrir = () => {
-        onAbrir(saldoInicial);
+        if (!montoValido) return;
+        onAbrir(montoNumerico);
     };
 
     return (
@@ -34,11 +38,15 @@ function ModalAbrirCaja({
                     <ModalHeader title="Abrir caja" onClose={onClose} />
                     <View className="px-4 pt-6 pb-8">
                         <Text className="text-sm font-medium text-[#1C1B1F] mb-1">Saldo inicial</Text>
-                        <View className="border border-[#E7E0EC] rounded-xl px-4 py-3 mb-1 bg-[#F1EEF4]">
-                            <Text className="text-base text-[#1C1B1F]">{formatMoney(saldoInicial)}</Text>
-                        </View>
+                        <TextInput
+                            className="border border-[#E7E0EC] rounded-xl px-4 py-3 mb-1 bg-white text-base text-[#1C1B1F]"
+                            keyboardType="decimal-pad"
+                            value={montoTexto}
+                            onChangeText={(text) => setMontoTexto(text.replace(/[^0-9.,]/g, ""))}
+                            placeholder="0.00"
+                        />
                         <Text className="text-xs text-[#79747E] mb-6">
-                            Este monto se asigna automáticamente al abrir la caja.
+                            Se prellena con el último saldo de la caja. Puedes ajustarlo antes de abrir.
                         </Text>
 
                         <View className="flex-row gap-3">
@@ -50,7 +58,8 @@ function ModalAbrirCaja({
                             </Pressable>
                             <Pressable
                                 onPress={handleAbrir}
-                                className="flex-1 bg-[#1857B6] rounded-xl py-3 items-center"
+                                disabled={!montoValido}
+                                className="flex-1 bg-[#1857B6] rounded-xl py-3 items-center disabled:opacity-40"
                             >
                                 <Text className="text-sm font-semibold text-white">Abrir caja</Text>
                             </Pressable>

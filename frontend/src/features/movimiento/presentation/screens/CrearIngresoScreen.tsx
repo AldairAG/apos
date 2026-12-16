@@ -1,490 +1,342 @@
-import { useMemo, useState } from "react";
-import { View, Text, TextInput, Pressable, Modal, FlatList } from "react-native";
-import { Formik, FormikHelpers } from "formik";
-import * as Yup from "yup";
-import { CategoriaMovimiento } from "../../domain/enum/CategoriaMovimiento";
-import { useUsuario } from "@/features/identidad/usuario/presentation/hooks/useUsuario";
-import { useMovimientos } from "../hook/useMovimientos";
-import { dateStringToLocateDateTime } from "@/helpers/TimeHelpers";
-import { useLocalSearchParams } from "expo-router";
-import useCaja from "@/features/caja/presentation/hook/useCaja";
+import React, { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBanner } from '@/components/ui';
+import useCaja from '@/features/caja/presentation/hook/useCaja';
+import {
+  TIPO_INGRESO_LABELS,
+  TipoIngreso,
+} from '@/features/financiero/domain/types/financiero.types';
+import { useFinanzas } from '@/features/financiero/presentation/hooks/useFinanzas';
+import { formatCurrency } from '@/helpers/FormatHelpers';
+import { PALETTE } from '@/types/colors';
 
-const CATEGORIA_LABELS: Partial<Record<CategoriaMovimiento, string>> = {
-  [CategoriaMovimiento.VENTA]: "Venta",
-  [CategoriaMovimiento.INGRESO]: "Ingreso",
-};
-
-const CATEGORIAS: CategoriaMovimiento[] = [
-  CategoriaMovimiento.VENTA,
-  CategoriaMovimiento.INGRESO,
+const INGRESO_SUBTIPOS: TipoIngreso[] = [
+  TipoIngreso.ENTRADA,
+  TipoIngreso.VENTA,
 ];
 
-interface CrearIngresoForm {
-  monto: string;
-  descripcion: string;
-  categoria: CategoriaMovimiento | "";
-  fecha: string; // formato ISO "yyyy-MM-dd"
-  cuentaId: number | null;
-  cajaId: number | null;
-}
-
-// --- Helpers de fecha (últimos 4 días: hoy + 3 anteriores) ---
-
-function toIsoDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function buildQuickDateOptions(): { iso: string; label: string; sublabel: string }[] {
-  const hoy = new Date();
-  const opciones = [];
-
-  for (let i = 0; i < 4; i++) {
-    const fecha = new Date(hoy);
-    fecha.setDate(hoy.getDate() - i);
-
-    const label =
-      i === 0
-        ? "Hoy"
-        : i === 1
-          ? "Ayer"
-          : fecha.toLocaleDateString("es-MX", { weekday: "short" });
-
-    const sublabel = fecha.toLocaleDateString("es-MX", {
-      day: "2-digit",
-      month: "short",
-    });
-
-    opciones.push({ iso: toIsoDate(fecha), label, sublabel });
-  }
-
-  return opciones;
-}
-
-const todayIso = toIsoDate(new Date());
+const QUICK_AMOUNTS = [50, 100, 200, 500];
 
 export default function CrearIngresoScreen() {
-  const { usuario } = useUsuario();
-  const { cajas, cajaSeleccionadaId } = useCaja();
-  const { crearIngreso } = useMovimientos();
-  const [categoriaModalVisible, setCategoriaModalVisible] = useState(false);
-  const [cuentaModalVisible, setCuentaModalVisible] = useState(false);
-  const [cajaModalVisible, setCajaModalVisible] = useState(false);
-
   const { modulo } = useLocalSearchParams();
+  const esContextoCaja = modulo === 'caja';
 
-  const esContextoCaja = modulo === "caja";
+  const { cajas, cajaSeleccionadaId } = useCaja();
+  const {
+    cuentas,
+    empresaId,
+    cuentaActivaId,
+    submitting,
+    cargarCuentas,
+    registrarIngreso,
+  } = useFinanzas();
 
-  // `cajaId` toma por defecto la caja seleccionada actualmente en el hook
-  // de Caja. Si aún no ha cargado (ej. primer render antes de que el hook
-  // resuelva), `cajaSeleccionadaId` será null y `enableReinitialize` lo
-  // actualizará en cuanto esté disponible.
-  const initialValues: CrearIngresoForm = useMemo(
-    () => ({
-      monto: "",
-      descripcion: "",
-      categoria: "",
-      fecha: todayIso,
-      cuentaId: null,
-      cajaId: cajaSeleccionadaId ?? null,
-    }),
-    [cajaSeleccionadaId]
+  const [monto, setMonto] = useState('');
+  const [tipoIngreso, setTipoIngreso] = useState<TipoIngreso>(
+    TipoIngreso.ENTRADA
   );
-
-  const validationSchema = useMemo(
-    () =>
-      Yup.object({
-        monto: Yup.string()
-          .required("El monto es obligatorio")
-          .test("monto-valido", "El monto debe ser mayor que 0", (value) => {
-            if (!value) return false;
-            const monto = Number(value.replace(",", "."));
-            return !isNaN(monto) && monto > 0;
-          }),
-
-        descripcion: Yup.string()
-          .trim()
-          .min(3, "La descripción debe tener al menos 3 caracteres")
-          .max(255, "La descripción no puede superar los 255 caracteres"),
-
-        categoria: Yup.string().required("Debes seleccionar una categoría"),
-
-        fecha: Yup.string().required("Debes seleccionar una fecha"),
-
-        cuentaId: esContextoCaja
-          ? Yup.number().nullable().notRequired()
-          : Yup.number()
-              .nullable()
-              .typeError("Debes seleccionar una cuenta")
-              .required("Debes seleccionar una cuenta"),
-
-        cajaId: esContextoCaja
-          ? Yup.number()
-              .nullable()
-              .typeError("Debes seleccionar una caja")
-              .required("Debes seleccionar una caja")
-          : Yup.number().nullable().notRequired(),
-      }),
-    [esContextoCaja]
+  const [cuentaId, setCuentaId] = useState<number | null>(
+    cuentaActivaId ?? cuentas[0]?.id ?? null
   );
+  const [cajaId, setCajaId] = useState<number | null>(
+    cajaSeleccionadaId ?? cajas[0]?.id ?? null
+  );
+  const [localError, setLocalError] = useState<string | null>(null);
 
-  const quickDates = useMemo(buildQuickDateOptions, []);
+  useEffect(() => {
+    if (!esContextoCaja && empresaId && cuentas.length === 0) {
+      void cargarCuentas(empresaId);
+    }
+  }, [esContextoCaja, empresaId, cuentas.length, cargarCuentas]);
 
-  // TODO: implementar el envío real (armar el payload, castear monto a number,
-  // llamar al service/thunk de movimientos y manejar loading/errores).
-  const handleSubmit = (
-    values: CrearIngresoForm,
-    helpers: FormikHelpers<CrearIngresoForm>
-  ) => {
+  useEffect(() => {
+    if (!cuentaId && cuentas.length > 0) {
+      setCuentaId(cuentaActivaId ?? cuentas[0].id);
+    }
+  }, [cuentaId, cuentaActivaId, cuentas]);
 
-    const nuevoMovimiento = {
-      monto: Number(values.monto.replace(",", ".")),
-      descripcion: values.descripcion,
-      categoria: values.categoria,
-      fecha: dateStringToLocateDateTime(values.fecha),
-      cuentaId: values.cuentaId,
-      cajaId: values.cajaId,
-    };
+  useEffect(() => {
+    if (cajaSeleccionadaId && !cajaId) {
+      setCajaId(cajaSeleccionadaId);
+    }
+  }, [cajaSeleccionadaId, cajaId]);
 
-    crearIngreso(nuevoMovimiento);
+  const handleSumarMonto = (delta: number) => {
+    const actual = Number(monto.replace(',', '.')) || 0;
+    setMonto(String(actual + delta));
+  };
 
-    helpers.setSubmitting(false);
-    helpers.resetForm();
-    navigation.back();
+  const handleSubmit = async () => {
+    setLocalError(null);
+    const montoNum = Number(monto.replace(',', '.'));
+    if (Number.isNaN(montoNum) || montoNum <= 0) {
+      setLocalError('Ingresa un monto mayor a 0.');
+      return;
+    }
 
+    if (esContextoCaja && !cajaId) {
+      setLocalError('Selecciona una caja.');
+      return;
+    }
+    if (!esContextoCaja && !cuentaId) {
+      setLocalError('Selecciona una cuenta.');
+      return;
+    }
 
+    try {
+      await registrarIngreso({
+        tipoIngreso,
+        monto: montoNum,
+        cuentaId: esContextoCaja ? null : cuentaId,
+        cajaId: esContextoCaja ? cajaId : null,
+      });
+      router.back();
+    } catch (cause: unknown) {
+      setLocalError(
+        typeof cause === 'string'
+          ? cause
+          : cause instanceof Error
+            ? cause.message
+            : 'No se pudo registrar el ingreso.'
+      );
+    }
   };
 
   return (
-    <View className="flex-1 bg-white px-4 pt-6">
-      <Text className="text-2xl font-bold text-gray-900 mb-6">
-        Registrar ingreso
-      </Text>
-
-      <Formik
-        initialValues={initialValues}
-        validationSchema={validationSchema}
-        onSubmit={handleSubmit}
-        enableReinitialize
+    <View className="flex-1 bg-surface">
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: 36, gap: 20 }}
+        keyboardShouldPersistTaps="handled"
       >
-        {({
-          values,
-          errors,
-          touched,
-          handleChange,
-          handleBlur,
-          setFieldValue,
-          handleSubmit: formikSubmit,
-          isSubmitting,
-        }) => {
-          const categoriaLabel = values.categoria
-            ? CATEGORIA_LABELS[values.categoria as CategoriaMovimiento]
-            : "";
-
-          const cuentaLabel =
-            usuario?.empresa.cuentas.find((c) => c.id === values.cuentaId)?.nombre ?? "";
-
-          const cajaLabel =
-            cajas.find((c) => c.id === values.cajaId)?.nombre ?? "";
-
-          return (
-            <View className="gap-1">
-              {/* Fecha */}
-              <Text className="text-sm font-medium text-gray-700 mb-1">
-                Fecha
+        {/* M3 Top Header */}
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center gap-3">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Volver"
+              onPress={() => router.back()}
+              className="h-10 w-10 items-center justify-center rounded-full active:bg-surface-muted"
+            >
+              <MaterialIcons name="arrow-back" size={22} color={PALETTE.ink} />
+            </Pressable>
+            <View>
+              <Text className="text-xl font-semibold text-ink">
+                Registrar ingreso
               </Text>
-              <View className="flex-row gap-2 mb-1">
-                {quickDates.map((opcion) => {
-                  const seleccionada = values.fecha === opcion.iso;
-                  return (
-                    <Pressable
-                      key={opcion.iso}
-                      onPress={() => setFieldValue("fecha", opcion.iso)}
-                      className={`flex-1 rounded-xl py-2 items-center border ${seleccionada
-                          ? "bg-blue-600 border-blue-600"
-                          : "bg-white border-gray-300"
-                        }`}
-                    >
-                      <Text
-                        className={`text-sm font-semibold ${seleccionada ? "text-white" : "text-gray-700"
-                          }`}
-                      >
-                        {opcion.label}
-                      </Text>
-                      <Text
-                        className={`text-xs ${seleccionada ? "text-blue-100" : "text-gray-400"
-                          }`}
-                      >
-                        {opcion.sublabel}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-              {touched.fecha && errors.fecha ? (
-                <Text className="text-red-500 text-xs mb-2">
-                  {errors.fecha}
-                </Text>
-              ) : (
-                <View className="mb-2" />
-              )}
-
-              {/* Monto */}
-              <Text className="text-sm font-medium text-gray-700 mb-1">
-                Monto
+              <Text className="text-xs text-ink-secondary">
+                Entrada rápida de dinero
               </Text>
-              <TextInput
-                className={`border rounded-xl px-4 py-3 text-base text-gray-900 mb-1 ${touched.monto && errors.monto
-                    ? "border-red-500"
-                    : "border-gray-300"
-                  }`}
-                placeholder="0.00"
-                placeholderTextColor="#9CA3AF"
-                keyboardType="decimal-pad"
-                value={values.monto}
-                onChangeText={handleChange("monto")}
-                onBlur={handleBlur("monto")}
-              />
-              {touched.monto && errors.monto ? (
-                <Text className="text-red-500 text-xs mb-2">
-                  {errors.monto}
-                </Text>
-              ) : (
-                <View className="mb-2" />
-              )}
-
-              {/* Cuenta / Caja (Select) */}
-              {esContextoCaja ? (
-                <>
-                  {/* Caja (Select) */}
-                  <Text className="text-sm font-medium text-gray-700 mb-1">
-                    Caja
-                  </Text>
-                  <Pressable
-                    onPress={() => setCajaModalVisible(true)}
-                    className={`border rounded-xl px-4 py-3 mb-1 flex-row items-center justify-between ${touched.cajaId && errors.cajaId
-                        ? "border-red-500"
-                        : "border-gray-300"
-                      }`}
-                  >
-                    <Text
-                      className={`text-base ${cajaLabel ? "text-gray-900" : "text-gray-400"
-                        }`}
-                    >
-                      {cajaLabel || "Selecciona una caja"}
-                    </Text>
-                    <Text className="text-gray-400">▾</Text>
-                  </Pressable>
-                  {touched.cajaId && errors.cajaId ? (
-                    <Text className="text-red-500 text-xs mb-2">
-                      {errors.cajaId}
-                    </Text>
-                  ) : (
-                    <View className="mb-2" />
-                  )}
-                </>
-              ) : (
-                <>
-                  {/* Cuenta (Select) */}
-                  <Text className="text-sm font-medium text-gray-700 mb-1">
-                    Cuenta
-                  </Text>
-                  <Pressable
-                    onPress={() => setCuentaModalVisible(true)}
-                    className={`border rounded-xl px-4 py-3 mb-1 flex-row items-center justify-between ${touched.cuentaId && errors.cuentaId
-                        ? "border-red-500"
-                        : "border-gray-300"
-                      }`}
-                  >
-                    <Text
-                      className={`text-base ${cuentaLabel ? "text-gray-900" : "text-gray-400"
-                        }`}
-                    >
-                      {cuentaLabel || "Selecciona una cuenta"}
-                    </Text>
-                    <Text className="text-gray-400">▾</Text>
-                  </Pressable>
-                  {touched.cuentaId && errors.cuentaId ? (
-                    <Text className="text-red-500 text-xs mb-2">
-                      {errors.cuentaId}
-                    </Text>
-                  ) : (
-                    <View className="mb-2" />
-                  )}
-                </>
-              )}
-
-              <Modal
-                visible={cuentaModalVisible}
-                transparent
-                animationType="fade"
-                onRequestClose={() => setCuentaModalVisible(false)}
-              >
-                <Pressable
-                  className="flex-1 bg-black/40 justify-end"
-                  onPress={() => setCuentaModalVisible(false)}
-                >
-                  <View className="bg-white rounded-t-2xl p-4">
-                    <Text className="text-base font-semibold text-gray-900 mb-2">
-                      Selecciona una cuenta
-                    </Text>
-                    <FlatList
-                      data={usuario?.empresa.cuentas ?? []}
-                      keyExtractor={(item) => String(item.id)}
-                      renderItem={({ item }) => (
-                        <Pressable
-                          className="py-3 border-b border-gray-100"
-                          onPress={() => {
-                            setFieldValue("cuentaId", item.id);
-                            setCuentaModalVisible(false);
-                          }}
-                        >
-                          <Text className="text-base text-gray-900">
-                            {item.nombre}
-                          </Text>
-                        </Pressable>
-                      )}
-                    />
-                  </View>
-                </Pressable>
-              </Modal>
-
-              <Modal
-                visible={cajaModalVisible}
-                transparent
-                animationType="fade"
-                onRequestClose={() => setCajaModalVisible(false)}
-              >
-                <Pressable
-                  className="flex-1 bg-black/40 justify-end"
-                  onPress={() => setCajaModalVisible(false)}
-                >
-                  <View className="bg-white rounded-t-2xl p-4">
-                    <Text className="text-base font-semibold text-gray-900 mb-2">
-                      Selecciona una caja
-                    </Text>
-                    <FlatList
-                      data={cajas}
-                      keyExtractor={(item) => String(item.id)}
-                      renderItem={({ item }) => (
-                        <Pressable
-                          className="py-3 border-b border-gray-100"
-                          onPress={() => {
-                            setFieldValue("cajaId", item.id);
-                            setCajaModalVisible(false);
-                          }}
-                        >
-                          <Text className="text-base text-gray-900">{item.nombre}</Text>
-                        </Pressable>
-                      )}
-                    />
-                  </View>
-                </Pressable>
-              </Modal>
-
-              {/* Descripción */}
-              <Text className="text-sm font-medium text-gray-700 mb-1">
-                Descripción
-              </Text>
-              <TextInput
-                className={`border rounded-xl px-4 py-3 text-base text-gray-900 mb-1 ${touched.descripcion && errors.descripcion
-                    ? "border-red-500"
-                    : "border-gray-300"
-                  }`}
-                placeholder="Ej. Venta de mercancía"
-                placeholderTextColor="#9CA3AF"
-                multiline
-                value={values.descripcion}
-                onChangeText={handleChange("descripcion")}
-                onBlur={handleBlur("descripcion")}
-              />
-              {touched.descripcion && errors.descripcion ? (
-                <Text className="text-red-500 text-xs mb-2">
-                  {errors.descripcion}
-                </Text>
-              ) : (
-                <View className="mb-2" />
-              )}
-
-              {/* Categoría (Select) */}
-              <Text className="text-sm font-medium text-gray-700 mb-1">
-                Categoría
-              </Text>
-              <Pressable
-                onPress={() => setCategoriaModalVisible(true)}
-                className={`border rounded-xl px-4 py-3 mb-1 flex-row items-center justify-between ${touched.categoria && errors.categoria
-                    ? "border-red-500"
-                    : "border-gray-300"
-                  }`}
-              >
-                <Text
-                  className={`text-base ${categoriaLabel ? "text-gray-900" : "text-gray-400"
-                    }`}
-                >
-                  {categoriaLabel || "Selecciona una categoría"}
-                </Text>
-                <Text className="text-gray-400">▾</Text>
-              </Pressable>
-              {touched.categoria && errors.categoria ? (
-                <Text className="text-red-500 text-xs mb-2">
-                  {errors.categoria}
-                </Text>
-              ) : (
-                <View className="mb-2" />
-              )}
-
-              <Modal
-                visible={categoriaModalVisible}
-                transparent
-                animationType="fade"
-                onRequestClose={() => setCategoriaModalVisible(false)}
-              >
-                <Pressable
-                  className="flex-1 bg-black/40 justify-end"
-                  onPress={() => setCategoriaModalVisible(false)}
-                >
-                  <View className="bg-white rounded-t-2xl p-4">
-                    <Text className="text-base font-semibold text-gray-900 mb-2">
-                      Selecciona una categoría
-                    </Text>
-                    <FlatList
-                      data={CATEGORIAS}
-                      keyExtractor={(item) => item}
-                      renderItem={({ item }) => (
-                        <Pressable
-                          className="py-3 border-b border-gray-100"
-                          onPress={() => {
-                            setFieldValue("categoria", item);
-                            setCategoriaModalVisible(false);
-                          }}
-                        >
-                          <Text className="text-base text-gray-900">
-                            {CATEGORIA_LABELS[item]}
-                          </Text>
-                        </Pressable>
-                      )}
-                    />
-                  </View>
-                </Pressable>
-              </Modal>
-
-              {/* Botón submit */}
-              <Pressable
-                onPress={() => formikSubmit()}
-                disabled={isSubmitting}
-                className={`rounded-xl py-4 items-center mt-4 ${isSubmitting ? "bg-blue-300" : "bg-blue-600"
-                  }`}
-              >
-                <Text className="text-white text-base font-semibold">
-                  {isSubmitting ? "Registrando..." : "Registrar ingreso"}
-                </Text>
-              </Pressable>
             </View>
-          );
-        }}
-      </Formik>
+          </View>
+        </View>
+
+        {localError ? <StatusBanner message={localError} variant="error" /> : null}
+
+        {/* M3 Tonal Amount Card */}
+        <View
+          className="items-center rounded-[24px] border border-success/25 bg-success-container/45 px-4 py-5"
+          style={{
+            elevation: 1,
+            shadowColor: '#0F172A',
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.05,
+            shadowRadius: 3,
+          }}
+        >
+          <Text className="text-xs font-medium tracking-wide text-ink-secondary">
+            Monto (MXN)
+          </Text>
+          <View className="mt-1 flex-row items-center justify-center">
+            <Text className="mr-1 text-3xl font-semibold text-ink-secondary">$</Text>
+            <TextInput
+              value={monto}
+              onChangeText={setMonto}
+              keyboardType="decimal-pad"
+              placeholder="0.00"
+              placeholderTextColor={PALETTE.inkMuted}
+              autoFocus
+              className="min-w-[130px] text-center text-4xl font-bold text-ink"
+            />
+          </View>
+          <View className="mt-3.5 flex-row gap-2">
+            {QUICK_AMOUNTS.map((amount) => (
+              <Pressable
+                key={amount}
+                onPress={() => handleSumarMonto(amount)}
+                className="rounded-lg border border-border bg-surface-card px-3 py-1.5 active:bg-surface-muted"
+              >
+                <Text className="text-xs font-medium text-ink">
+                  +${amount}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        {/* M3 Filter Chips para Tipo de Ingreso */}
+        <View>
+          <Text className="mb-2 text-xs font-semibold tracking-wide text-ink-secondary">
+            Tipo de ingreso
+          </Text>
+          <View className="flex-row gap-2">
+            {INGRESO_SUBTIPOS.map((item) => {
+              const active = tipoIngreso === item;
+              return (
+                <Pressable
+                  key={item}
+                  onPress={() => setTipoIngreso(item)}
+                  className={`flex-1 flex-row items-center justify-center gap-1 rounded-lg border py-2.5 ${
+                    active
+                      ? 'border-success bg-success-container'
+                      : 'border-border-strong bg-surface-card active:bg-surface-muted'
+                  }`}
+                >
+                  {active ? (
+                    <MaterialIcons
+                      name="check"
+                      size={15}
+                      color={PALETTE.onSuccess}
+                    />
+                  ) : null}
+                  <Text
+                    className={`text-xs font-semibold ${
+                      active ? 'text-success-foreground' : 'text-ink-secondary'
+                    }`}
+                  >
+                    {TIPO_INGRESO_LABELS[item]}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Selector directo de Caja o Cuenta */}
+        {esContextoCaja ? (
+          <View>
+            <Text className="mb-2 text-xs font-semibold tracking-wide text-ink-secondary">
+              Caja
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+            >
+              {cajas.map((c) => {
+                const active = cajaId === c.id;
+                return (
+                  <Pressable
+                    key={c.id}
+                    onPress={() => setCajaId(c.id)}
+                    className={`flex-row items-center gap-2 rounded-xl border px-3.5 py-2.5 ${
+                      active
+                        ? 'border-primary bg-primary-container'
+                        : 'border-border-strong bg-surface-card active:bg-surface-muted'
+                    }`}
+                  >
+                    {active ? (
+                      <MaterialIcons
+                        name="check"
+                        size={16}
+                        color={PALETTE.primary}
+                      />
+                    ) : null}
+                    <Text
+                      className={`text-sm font-semibold ${
+                        active ? 'text-primary' : 'text-ink'
+                      }`}
+                    >
+                      {c.nombre}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        ) : (
+          <View>
+            <Text className="mb-2 text-xs font-semibold tracking-wide text-ink-secondary">
+              Cuenta
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+            >
+              {cuentas.map((c) => {
+                const active = cuentaId === c.id;
+                return (
+                  <Pressable
+                    key={c.id}
+                    onPress={() => setCuentaId(c.id)}
+                    className={`flex-row items-center gap-2 rounded-xl border px-3.5 py-2.5 ${
+                      active
+                        ? 'border-primary bg-primary-container'
+                        : 'border-border-strong bg-surface-card active:bg-surface-muted'
+                    }`}
+                  >
+                    {active ? (
+                      <MaterialIcons
+                        name="check"
+                        size={16}
+                        color={PALETTE.primary}
+                      />
+                    ) : null}
+                    <View>
+                      <Text
+                        className={`text-sm font-semibold ${
+                          active ? 'text-primary' : 'text-ink'
+                        }`}
+                      >
+                        {c.nombre}
+                      </Text>
+                      <Text className="text-[11px] text-ink-secondary">
+                        {formatCurrency(Number(c.saldo ?? 0))}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
+
+        {/* M3 Filled Pill Button */}
+        <Pressable
+          onPress={handleSubmit}
+          disabled={submitting}
+          className={`mt-1 min-h-[52px] flex-row items-center justify-center gap-2 rounded-full bg-success ${
+            submitting ? 'opacity-60' : 'active:opacity-90'
+          }`}
+          style={{
+            elevation: 2,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.1,
+            shadowRadius: 4,
+          }}
+        >
+          {submitting ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <>
+              <MaterialIcons name="check" size={20} color="#FFFFFF" />
+              <Text className="text-sm font-semibold tracking-wide text-white">
+                Registrar ingreso
+              </Text>
+            </>
+          )}
+        </Pressable>
+      </ScrollView>
     </View>
   );
 }

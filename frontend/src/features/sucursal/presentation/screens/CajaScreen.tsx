@@ -5,11 +5,8 @@ import ModalAbrirCaja from "@/features/caja/presentation/components/modal/ModalA
 import ModalCorte from "@/features/caja/presentation/components/modal/ModalCorte";
 import ModalCrearCaja from "@/features/caja/presentation/components/modal/ModalCrearCaja";
 import useCaja from "@/features/caja/presentation/hook/useCaja";
-import { CategoriaMovimiento } from "@/features/movimiento/domain/enum/CategoriaMovimiento";
 import { TipoMovimiento } from "@/features/movimiento/domain/enum/TipoMovimiento";
-import { MovimientoDto } from "@/features/movimiento/domain/types/Movimiento.types";
-import { useMovimientos } from "@/features/movimiento/presentation/hook/useMovimientos";
-import { buildPieData, formatMoney } from "@/helpers/FormatHelpers";
+import { formatMoney } from "@/helpers/FormatHelpers";
 import { rutaCrearGasto, rutaCrearIngreso } from "@/helpers/RutaHelpers";
 import { formatFecha, formatHora } from "@/helpers/TimeHelpers";
 import { ROUTES } from "@/routes/routes";
@@ -24,123 +21,137 @@ import {
     Pressable,
     ScrollView,
     Text,
-    View
+    View,
 } from "react-native";
 import { useSucursal } from "../hook/useSucursal";
 
-const CATEGORIA_INGRESO_LABELS: Partial<Record<CategoriaMovimiento, string>> = {
-    [CategoriaMovimiento.VENTA]: "Venta",
-    [CategoriaMovimiento.INGRESO]: "Abono de cliente",
-};
-
-const CATEGORIA_EGRESO_LABELS: Partial<Record<CategoriaMovimiento, string>> = {
-    [CategoriaMovimiento.INSUMOS]: "Insumos",
-    [CategoriaMovimiento.NOMINA]: "Nómina",
-    [CategoriaMovimiento.SERVICIOS]: "Servicios",
-    [CategoriaMovimiento.RENTA]: "Renta",
-    [CategoriaMovimiento.OTROS]: "Otro gasto",
-};
-
-
-// =====================================================================
-// Datos mock — TODO: reemplazar por selectors de Redux + query use cases
-// =====================================================================
-
-const HISTORIAL_CORTES_MOCK = [
-    { id: 1, fecha: "13 Sep 2026", saldoFinal: 8800, cerradoAt: "22:15" },
-    { id: 2, fecha: "12 Sep 2026", saldoFinal: 7450, cerradoAt: "22:03" },
-    { id: 3, fecha: "11 Sep 2026", saldoFinal: 9120, cerradoAt: "21:58" },
-]; // TODO: sustituir por query use case "obtenerHistorialCortes" cuando exista
-
-
 const PALETA_INGRESOS = ["#1857B6", "#3568C4", "#5580D1", "#7A9BDE", "#A9C1EA"];
 const PALETA_GASTOS = ["#8A6D00", "#B98600", "#D9A400", "#F0BE33", "#FFD666"];
-// =====================================================================
-// Helpers
-// =====================================================================
-function agruparPorCategoria(
-    movimientos: MovimientoDto[]
-): { categoria: string; total: number; porcentaje: number; color: string }[] {
-    const total = movimientos.reduce((acc, m) => acc + m.monto, 0);
+
+interface MovimientoCorteItem {
+    id: string;
+    tipo: TipoMovimiento;
+    descripcion: string;
+    categoria: string;
+    monto: number;
+    fecha: string | null;
+}
+
+function buildPieDataFromItems(items: MovimientoCorteItem[], palette: string[]) {
+    const total = items.reduce((acc, item) => acc + item.monto, 0);
     const mapa = new Map<string, number>();
-
-    movimientos.forEach((m) => {
-        const label =
-            m.tipo === TipoMovimiento.INGRESO
-                ? CATEGORIA_INGRESO_LABELS[m.categoria as CategoriaMovimiento]
-                : CATEGORIA_EGRESO_LABELS[m.categoria as CategoriaMovimiento];
-        mapa.set(label!, (mapa.get(label!) ?? 0) + m.monto);
+    items.forEach((item) => {
+        const key = item.categoria || "General";
+        mapa.set(key, (mapa.get(key) ?? 0) + item.monto);
     });
-
-    const paleta = ["#1857B6", "#4C8DDA", "#79A9E3", "#B3261E", "#E46962", "#F2A93B", "#79747E"];
 
     return Array.from(mapa.entries())
         .sort((a, b) => b[1] - a[1])
         .map(([categoria, monto], i) => ({
+            value: monto,
+            color: palette[i % palette.length],
             categoria,
-            total: monto,
+            monto,
             porcentaje: total > 0 ? Math.round((monto / total) * 100) : 0,
-            color: paleta[i % paleta.length],
         }));
 }
 
-// =====================================================================
-// Componente principal
-// =====================================================================
-
 export default function CajaScreen() {
-
     const {
         cajas,
         cajaSeleccionadaId,
+        corteCaja,
+        historialCortes,
+        ingresosCorte,
+        egresosCorte,
         findCajasBySucursalId,
         handleSeleccionarCaja,
         findCorteCajaActualByCajaId,
+        findHistorialCortesByCajaId,
+        findMovimientosByCorteId,
         crearCaja,
         cerrarCaja,
         abrirCaja,
         desactivarCaja,
-        loading,
-        error
     } = useCaja();
     const { sucursalSeleccionadaId } = useSucursal();
-    const { movimientos } = useMovimientos();
 
     useEffect(() => {
-        findCajasBySucursalId(sucursalSeleccionadaId || 0);
+        if (sucursalSeleccionadaId) {
+            findCajasBySucursalId(sucursalSeleccionadaId);
+        }
     }, [findCajasBySucursalId, sucursalSeleccionadaId]);
 
-    useEffect(() => {
-        if (cajaSeleccionadaId) {
-            findCorteCajaActualByCajaId(cajaSeleccionadaId);
-        }
-    }, [cajaSeleccionadaId, findCorteCajaActualByCajaId]);
-
     const caja = useMemo(
-        () => cajas.find((c) => c.id === cajaSeleccionadaId)!,
+        () => cajas.find((c) => c.id === cajaSeleccionadaId) ?? null,
         [cajas, cajaSeleccionadaId]
     );
 
-    const resumen = useMemo(() => {
-        if (!movimientos || movimientos.length === 0) {
-            return { ingresos: 0, ventas: 0, egresos: 0, gastos: 0 };
+    useEffect(() => {
+        if (cajaSeleccionadaId) {
+            findHistorialCortesByCajaId(cajaSeleccionadaId);
+            if (caja?.estadoCaja === EstadoCaja.ABIERTA) {
+                findCorteCajaActualByCajaId(cajaSeleccionadaId);
+            }
         }
+    }, [cajaSeleccionadaId, caja?.estadoCaja, findCorteCajaActualByCajaId, findHistorialCortesByCajaId]);
 
-        const ingresos = movimientos
-            .filter((m) => m.tipo === TipoMovimiento.INGRESO && m.categoria !== CategoriaMovimiento.VENTA)
-            .reduce((acc, m) => acc + m.monto, 0);
-        const ventas = movimientos
-            .filter((m) => m.categoria === CategoriaMovimiento.VENTA)
-            .reduce((acc, m) => acc + m.monto, 0);
-        const egresos = movimientos
-            .filter((m) => m.tipo === TipoMovimiento.EGRESO && m.categoria !== CategoriaMovimiento.INSUMOS)
-            .reduce((acc, m) => acc + m.monto, 0);
-        const gastos = movimientos
-            .filter((m) => m.categoria === CategoriaMovimiento.INSUMOS)
-            .reduce((acc, m) => acc + m.monto, 0);
+    const corteActivo = corteCaja ?? caja?.corteActual ?? null;
 
-        return { ingresos, ventas, egresos, gastos };
-    }, [movimientos]);
+    useEffect(() => {
+        if (corteActivo?.id) {
+            findMovimientosByCorteId(corteActivo.id);
+        }
+    }, [corteActivo?.id, findMovimientosByCorteId]);
+
+    const movimientosCorte = useMemo<MovimientoCorteItem[]>(() => {
+        const ingresosItems: MovimientoCorteItem[] = ingresosCorte.map((ing) => ({
+            id: `ing-${ing.id}`,
+            tipo: TipoMovimiento.INGRESO,
+            descripcion: ing.tipoIngreso === "VENTA" ? "Venta" : ing.tipoIngreso,
+            categoria: ing.tipoIngreso,
+            monto: Number(ing.monto) || 0,
+            fecha: ing.createdAt ?? null,
+        }));
+
+        const egresosItems: MovimientoCorteItem[] = egresosCorte.map((eg) => ({
+            id: `eg-${eg.id}`,
+            tipo: TipoMovimiento.EGRESO,
+            descripcion: eg.tipoEgreso === "GASTO" ? "Gasto" : eg.tipoEgreso,
+            categoria: eg.tipoEgreso,
+            monto: Number(eg.monto) || 0,
+            fecha: eg.createdAt ?? null,
+        }));
+
+        return [...ingresosItems, ...egresosItems].sort((a, b) => {
+            const ta = a.fecha ? new Date(a.fecha).getTime() : 0;
+            const tb = b.fecha ? new Date(b.fecha).getTime() : 0;
+            return tb - ta;
+        });
+    }, [ingresosCorte, egresosCorte]);
+
+    const resumen = useMemo(() => {
+        const ventas = Number(corteActivo?.ventasTotales) || 0;
+        const ingresosTotales = Number(corteActivo?.ingresosTotales) || 0;
+        const otrosIngresos = Math.max(0, ingresosTotales - ventas);
+        const gastos = Number(corteActivo?.gastosTotales) || 0;
+        const egresosTotales = Number(corteActivo?.egresosTotales) || 0;
+        const otrosEgresos = Math.max(0, egresosTotales - gastos);
+        const saldoInicial = Number(corteActivo?.saldoInicial) || 0;
+
+        return {
+            saldoInicial,
+            ventas,
+            ingresos: otrosIngresos,
+            gastos,
+            egresos: otrosEgresos,
+        };
+    }, [corteActivo]);
+
+    const saldoEsperado =
+        corteActivo?.saldoTotal !== undefined && corteActivo?.saldoTotal !== null
+            ? Number(corteActivo.saldoTotal)
+            : Number(caja?.saldo) || 0;
 
     // --- Estado de UI (modales, tabs) ---
     const [selectorCajaVisible, setSelectorCajaVisible] = useState(false);
@@ -151,52 +162,62 @@ export default function CajaScreen() {
     const [tabMovimientos, setTabMovimientos] = useState<TipoMovimiento>(TipoMovimiento.INGRESO);
     const [tabGrafica, setTabGrafica] = useState<TipoMovimiento>(TipoMovimiento.INGRESO);
 
-    const gastos = useMemo(
-        () => movimientos.filter((m) => m.tipo === TipoMovimiento.EGRESO),
-        [movimientos]
+    const gastosItems = useMemo(
+        () => movimientosCorte.filter((m) => m.tipo === TipoMovimiento.EGRESO),
+        [movimientosCorte]
     );
-    const ingresos = useMemo(
-        () => movimientos.filter((m) => m.tipo === TipoMovimiento.INGRESO),
-        [movimientos]
+    const ingresosItems = useMemo(
+        () => movimientosCorte.filter((m) => m.tipo === TipoMovimiento.INGRESO),
+        [movimientosCorte]
     );
 
-    const totalGastos = gastos.reduce((sum, m) => sum + m.monto, 0);
-    const totalIngresos = ingresos.reduce((sum, m) => sum + m.monto, 0);
+    const totalGastos = gastosItems.reduce((sum, m) => sum + m.monto, 0);
+    const totalIngresos = ingresosItems.reduce((sum, m) => sum + m.monto, 0);
 
-    const dataGastos = useMemo(() => buildPieData(gastos, PALETA_GASTOS), [gastos]);
-    const dataIngresos = useMemo(() => buildPieData(ingresos, PALETA_INGRESOS), [ingresos]);
+    const dataGastos = useMemo(() => buildPieDataFromItems(gastosItems, PALETA_GASTOS), [gastosItems]);
+    const dataIngresos = useMemo(() => buildPieDataFromItems(ingresosItems, PALETA_INGRESOS), [ingresosItems]);
 
-    const movimientosFiltrados = movimientos.filter((m) => m.tipo === tabMovimientos);
-    const dataGrafica = agruparPorCategoria(movimientos.filter((m) => m.tipo === tabGrafica));
+    const movimientosFiltrados = movimientosCorte.filter((m) => m.tipo === tabMovimientos);
+    const dataGrafica = tabGrafica === TipoMovimiento.EGRESO ? dataGastos : dataIngresos;
 
-    // --- Acciones (placeholders — TODO: conectar use cases reales) ---
-
-    const handleAbrirCaja = () => {
-        abrirCaja();
-        setAbrirCajaVisible(false);
+    const handleAbrirCaja = async (saldoInicial: number) => {
+        try {
+            await abrirCaja(saldoInicial);
+            setAbrirCajaVisible(false);
+        } catch (cause: unknown) {
+            Alert.alert(
+                "No se pudo abrir la caja",
+                typeof cause === "string" ? cause : "Intenta nuevamente más tarde."
+            );
+        }
     };
 
-    const handleCrearCaja = (nombre: string) => {
-        const nueva: CajaDto = {
-            id: Date.now(),
-            nombre,
-            saldo: 0,
-            saldoInicial: 0,
-            estado: EstadoCaja.CERRADA,
-        };
-
-        crearCaja(nueva);
-
-        setCrearCajaVisible(false);
+    const handleCrearCaja = async (nombre: string) => {
+        try {
+            await crearCaja(nombre);
+            setCrearCajaVisible(false);
+        } catch (cause: unknown) {
+            Alert.alert(
+                "No se pudo crear la caja",
+                typeof cause === "string" ? cause : "Intenta nuevamente más tarde."
+            );
+        }
     };
 
-    const handleCerrarCaja = () => {
-        cerrarCaja();
-        setCorteVisible(false);
+    const handleCerrarCaja = async (efectivoContado: number) => {
+        try {
+            await cerrarCaja(efectivoContado);
+            setCorteVisible(false);
+        } catch (cause: unknown) {
+            Alert.alert(
+                "No se pudo cerrar la caja",
+                typeof cause === "string" ? cause : "Intenta nuevamente más tarde."
+            );
+        }
     };
 
     const confirmarDesactivacion = (cajaSeleccionada: CajaDto) => {
-        if (cajaSeleccionada.estado === EstadoCaja.ABIERTA) {
+        if (cajaSeleccionada.estadoCaja === EstadoCaja.ABIERTA) {
             Alert.alert("Caja abierta", "Cierra la caja antes de desactivarla.");
             return;
         }
@@ -208,25 +229,19 @@ export default function CajaScreen() {
                 onPress: () => {
                     void desactivarCaja(cajaSeleccionada.id)
                         .then(() => setSelectorCajaVisible(false))
-                        .catch((cause: unknown) => Alert.alert(
-                            "No se pudo desactivar",
-                            typeof cause === "string" ? cause : "Intenta nuevamente más tarde."
-                        ));
+                        .catch((cause: unknown) =>
+                            Alert.alert(
+                                "No se pudo desactivar",
+                                typeof cause === "string" ? cause : "Intenta nuevamente más tarde."
+                            )
+                        );
                 },
             },
         ]);
     };
 
-    const saldoEsperado =
-        (Number(caja?.saldoInicial) || 0) +
-        (Number(resumen?.ventas) || 0) +
-        (Number(resumen?.ingresos) || 0) -
-        (Number(resumen?.egresos) || 0) -
-        (Number(resumen?.gastos) || 0);
-
     return (
         <View className="flex-1 bg-[#FAF9FC]">
-
             {!caja ? (
                 <View className="flex-1 items-center justify-center px-6">
                     <Ionicons name="cash-outline" size={32} color="#79747E" />
@@ -238,9 +253,7 @@ export default function CajaScreen() {
                         className="flex-row items-center gap-2 bg-[#1857B6] rounded-full px-5 py-3 mt-4 active:opacity-90"
                     >
                         <Ionicons name="add" size={18} color="#FFFFFF" />
-                        <Text className="text-sm font-medium text-white">
-                            Crear caja
-                        </Text>
+                        <Text className="text-sm font-medium text-white">Crear caja</Text>
                     </Pressable>
                 </View>
             ) : (
@@ -255,7 +268,7 @@ export default function CajaScreen() {
                             <View>
                                 <Text className="text-base font-semibold text-[#1C1B1F]">{caja.nombre}</Text>
                                 <Text className="text-xs text-[#79747E] mt-0.5">
-                                    Saldo actual: {formatMoney(caja.saldo)}
+                                    Saldo actual: {formatMoney(Number(caja.saldo) || 0)}
                                 </Text>
                             </View>
                             <Ionicons name="chevron-down" size={18} color="#79747E" />
@@ -264,36 +277,38 @@ export default function CajaScreen() {
 
                     {/* 2/3. Estado de caja + saldo */}
                     <View
-                        className={`rounded-2xl p-5 border ${caja.estado === EstadoCaja.ABIERTA
-                            ? "bg-[#E7EFFC] border-[#1857B6]"
-                            : "bg-white border-[#E7E0EC]"
-                            }`}
+                        className={`rounded-2xl p-5 border ${
+                            caja.estadoCaja === EstadoCaja.ABIERTA
+                                ? "bg-[#E7EFFC] border-[#1857B6]"
+                                : "bg-white border-[#E7E0EC]"
+                        }`}
                     >
                         <View className="flex-row items-center justify-between mb-3">
                             <Text className="text-sm font-semibold text-[#1C1B1F]">{caja.nombre}</Text>
                             <View
-                                className={`flex-row items-center gap-1 px-2 py-1 rounded-full ${caja.estado === EstadoCaja.ABIERTA ? "bg-[#1857B6]" : "bg-[#79747E]"
-                                    }`}
+                                className={`flex-row items-center gap-1 px-2 py-1 rounded-full ${
+                                    caja.estadoCaja === EstadoCaja.ABIERTA ? "bg-[#1857B6]" : "bg-[#79747E]"
+                                }`}
                             >
                                 <Ionicons
-                                    name={caja.estado === EstadoCaja.ABIERTA ? "lock-open" : "lock-closed"}
+                                    name={caja.estadoCaja === EstadoCaja.ABIERTA ? "lock-open" : "lock-closed"}
                                     size={12}
                                     color="#FFFFFF"
                                 />
                                 <Text className="text-[10px] font-bold text-white tracking-wide">
-                                    {caja.estado === EstadoCaja.ABIERTA ? "ABIERTA" : "CERRADA"}
+                                    {caja.estadoCaja === EstadoCaja.ABIERTA ? "ABIERTA" : "CERRADA"}
                                 </Text>
                             </View>
                         </View>
 
                         <Text className="text-xs text-[#79747E]">
-                            {caja.estado === EstadoCaja.ABIERTA ? "Saldo actual" : "Último saldo"}
+                            {caja.estadoCaja === EstadoCaja.ABIERTA ? "Saldo actual" : "Último saldo"}
                         </Text>
                         <Text className="text-3xl font-bold text-[#1C1B1F] mt-1 mb-4">
-                            {formatMoney(caja.estado === EstadoCaja.ABIERTA ? saldoEsperado : caja.saldo)}
+                            {formatMoney(caja.estadoCaja === EstadoCaja.ABIERTA ? saldoEsperado : Number(caja.saldo) || 0)}
                         </Text>
 
-                        {caja.estado === EstadoCaja.CERRADA ? (
+                        {caja.estadoCaja === EstadoCaja.CERRADA ? (
                             <Pressable
                                 onPress={() => setAbrirCajaVisible(true)}
                                 className="bg-[#1857B6] rounded-xl py-3 items-center active:opacity-90"
@@ -310,13 +325,13 @@ export default function CajaScreen() {
                         )}
                     </View>
 
-                    {caja.estado === EstadoCaja.ABIERTA && (
+                    {caja.estadoCaja === EstadoCaja.ABIERTA && (
                         <>
                             {/* 4. Resumen financiero */}
                             <View className="bg-white rounded-2xl border border-[#E7E0EC] p-4">
                                 <Text className="text-xs font-medium text-[#79747E] mb-3">Resumen financiero</Text>
                                 <View className="flex-row flex-wrap gap-y-3">
-                                    <ResumenItem label="Inicial" value={caja.saldoInicial} />
+                                    <ResumenItem label="Inicial" value={resumen.saldoInicial} />
                                     <ResumenItem label="Ventas" value={resumen.ventas} />
                                     <ResumenItem label="Ingresos" value={resumen.ingresos} />
                                     <ResumenItem label="Gastos" value={resumen.gastos} negativo />
@@ -348,7 +363,11 @@ export default function CajaScreen() {
                             </View>
 
                             <Pressable
-                                onPress={() => router.push(`${ROUTES.ADMIN.MOVIMIENTOS.CREAR_COMPRA}?modulo=caja&sucursalId=${sucursalSeleccionadaId}&cajaId=${cajaSeleccionadaId}` as any)}
+                                onPress={() =>
+                                    router.push(
+                                        `${ROUTES.ADMIN.MOVIMIENTOS.CREAR_COMPRA}?modulo=caja&sucursalId=${sucursalSeleccionadaId}&cajaId=${cajaSeleccionadaId}` as any
+                                    )
+                                }
                                 className="h-12 flex-row items-center justify-center gap-2 rounded-full border-2 border-[#1857B6] bg-white"
                             >
                                 <Ionicons name="cart-outline" size={18} color="#1857B6" />
@@ -375,11 +394,19 @@ export default function CajaScreen() {
                                 ) : (
                                     <View className="mt-4">
                                         <PieCard
-                                            titulo={tabGrafica === TipoMovimiento.EGRESO ? "Gastos por categoría" : "Ingresos por categoría"}
+                                            titulo={
+                                                tabGrafica === TipoMovimiento.EGRESO
+                                                    ? "Gastos por categoría"
+                                                    : "Ingresos por categoría"
+                                            }
                                             total={tabGrafica === TipoMovimiento.EGRESO ? totalGastos : totalIngresos}
-                                            data={tabGrafica === TipoMovimiento.EGRESO ? dataGastos : dataIngresos}
+                                            data={dataGrafica}
                                             colorTotal={tabGrafica === TipoMovimiento.EGRESO ? AMARILLO : AZUL}
-                                            vacio={tabGrafica === TipoMovimiento.EGRESO ? "Aún no registras gastos hoy." : "Aún no registras ingresos hoy."}
+                                            vacio={
+                                                tabGrafica === TipoMovimiento.EGRESO
+                                                    ? "Aún no registras gastos hoy."
+                                                    : "Aún no registras ingresos hoy."
+                                            }
                                         />
                                     </View>
                                 )}
@@ -387,7 +414,7 @@ export default function CajaScreen() {
 
                             {/* 7. Movimientos con tabs */}
                             <View className="bg-white rounded-2xl border border-[#E7E0EC] p-4">
-                                <Text className="text-xs font-medium text-[#79747E] mb-3">Movimientos</Text>
+                                <Text className="text-xs font-medium text-[#79747E] mb-3">Movimientos del corte</Text>
                                 <SegmentedTabs
                                     value={tabMovimientos}
                                     onChange={setTabMovimientos}
@@ -400,8 +427,8 @@ export default function CajaScreen() {
                                     {movimientosFiltrados.length === 0 ? (
                                         <Text className="text-sm text-[#79747E] text-center py-8">
                                             {tabMovimientos === TipoMovimiento.INGRESO
-                                                ? "No hay ingresos registrados hoy."
-                                                : "No hay egresos registrados hoy."}
+                                                ? "No hay ingresos registrados en este corte."
+                                                : "No hay egresos registrados en este corte."}
                                         </Text>
                                     ) : (
                                         movimientosFiltrados.map((m) => (
@@ -409,22 +436,21 @@ export default function CajaScreen() {
                                                 key={m.id}
                                                 className="flex-row items-center justify-between py-2 border-b border-[#F1EEF4]"
                                             >
-                                                <View className="flex-1">
+                                                <View className="flex-1 pr-2">
                                                     <Text className="text-sm font-medium text-[#1C1B1F]">
                                                         {m.descripcion}
                                                     </Text>
                                                     <Text className="text-xs text-[#79747E] mt-0.5">
-                                                        {formatFecha(m.createdAt)} · {formatHora(m.createdAt)} ·{" "}
-                                                        {m.tipo === TipoMovimiento.INGRESO
-                                                            ? CATEGORIA_INGRESO_LABELS[m.categoria as CategoriaMovimiento]
-                                                            : CATEGORIA_EGRESO_LABELS[m.categoria as CategoriaMovimiento]}
+                                                        {m.fecha ? `${formatFecha(m.fecha)} · ${formatHora(m.fecha)} · ` : ""}
+                                                        {m.categoria}
                                                     </Text>
                                                 </View>
                                                 <Text
-                                                    className={`text-sm font-semibold ${m.tipo === TipoMovimiento.INGRESO
-                                                        ? "text-[#1C7C3F]"
-                                                        : "text-[#B3261E]"
-                                                        }`}
+                                                    className={`text-sm font-semibold ${
+                                                        m.tipo === TipoMovimiento.INGRESO
+                                                            ? "text-[#1C7C3F]"
+                                                            : "text-[#B3261E]"
+                                                    }`}
                                                 >
                                                     {m.tipo === TipoMovimiento.INGRESO ? "+" : "-"}
                                                     {formatMoney(m.monto)}
@@ -440,22 +466,48 @@ export default function CajaScreen() {
                     {/* 8. Historial de cortes */}
                     <View className="bg-white rounded-2xl border border-[#E7E0EC] p-4">
                         <Text className="text-xs font-medium text-[#79747E] mb-3">Cortes recientes</Text>
-                        {/* TODO: falta el query use case "obtenerHistorialCortes" — esta sección
-                        usa datos mock mientras tanto, y debe ocultarse o mostrar empty state
-                        si el backend aún no lo expone. */}
-                        <View className="gap-3">
-                            {HISTORIAL_CORTES_MOCK.map((corte) => (
-                                <View key={corte.id} className="flex-row items-center justify-between">
-                                    <Text className="text-sm text-[#1C1B1F]">{corte.fecha}</Text>
-                                    <View className="items-end">
-                                        <Text className="text-sm font-semibold text-[#1C1B1F]">
-                                            {formatMoney(corte.saldoFinal)}
-                                        </Text>
-                                        <Text className="text-xs text-[#79747E]">Cerrado {corte.cerradoAt}</Text>
-                                    </View>
-                                </View>
-                            ))}
-                        </View>
+                        {historialCortes.length === 0 ? (
+                            <Text className="text-sm text-[#79747E] text-center py-4">
+                                Aún no hay cortes cerrados para esta caja.
+                            </Text>
+                        ) : (
+                            <View className="gap-3">
+                                {historialCortes.map((corte) => {
+                                    const diff = Number(corte.diferencia) || 0;
+                                    const tieneDiferencia = Math.abs(diff) >= 0.01;
+                                    return (
+                                        <View
+                                            key={corte.id}
+                                            className="flex-row items-center justify-between border-b border-[#F1EEF4] pb-2"
+                                        >
+                                            <View>
+                                                <Text className="text-sm font-medium text-[#1C1B1F]">
+                                                    {corte.fechaCierre ? formatFecha(corte.fechaCierre) : `Corte #${corte.id}`}
+                                                </Text>
+                                                <Text className="text-xs text-[#79747E]">
+                                                    {corte.fechaCierre ? `Cerrado ${formatHora(corte.fechaCierre)}` : "Cerrado"}
+                                                </Text>
+                                            </View>
+                                            <View className="items-end">
+                                                <Text className="text-sm font-semibold text-[#1C1B1F]">
+                                                    {formatMoney(Number(corte.saldoTotal) || 0)}
+                                                </Text>
+                                                {tieneDiferencia && (
+                                                    <Text
+                                                        className={`text-xs font-medium ${
+                                                            diff < 0 ? "text-[#B3261E]" : "text-[#1C7C3F]"
+                                                        }`}
+                                                    >
+                                                        Dif: {diff > 0 ? "+" : ""}
+                                                        {formatMoney(diff)}
+                                                    </Text>
+                                                )}
+                                            </View>
+                                        </View>
+                                    );
+                                })}
+                            </View>
+                        )}
                     </View>
                 </ScrollView>
             )}
@@ -477,7 +529,11 @@ export default function CajaScreen() {
                             data={cajas}
                             keyExtractor={(item) => String(item.id)}
                             renderItem={({ item }) => (
-                                <View className={`flex-row items-center py-1 px-2 rounded-xl ${item.id === cajaSeleccionadaId ? "bg-[#F1EEF4]" : ""}`}>
+                                <View
+                                    className={`flex-row items-center py-1 px-2 rounded-xl ${
+                                        item.id === cajaSeleccionadaId ? "bg-[#F1EEF4]" : ""
+                                    }`}
+                                >
                                     <Pressable
                                         onPress={() => {
                                             handleSeleccionarCaja(item.id);
@@ -488,16 +544,19 @@ export default function CajaScreen() {
                                         <View>
                                             <Text className="text-sm font-medium text-[#1C1B1F]">{item.nombre}</Text>
                                             <Text className="text-xs text-[#79747E] mt-0.5">
-                                                {item.estado === EstadoCaja.ABIERTA ? "Abierta" : "Cerrada"} · {formatMoney(item.saldo)}
+                                                {item.estadoCaja === EstadoCaja.ABIERTA ? "Abierta" : "Cerrada"} ·{" "}
+                                                {formatMoney(Number(item.saldo) || 0)}
                                             </Text>
                                         </View>
-                                        {item.id === cajaSeleccionadaId && <Ionicons name="checkmark" size={18} color="#1857B6" />}
+                                        {item.id === cajaSeleccionadaId && (
+                                            <Ionicons name="checkmark" size={18} color="#1857B6" />
+                                        )}
                                     </Pressable>
                                     <Pressable
                                         accessibilityRole="button"
                                         accessibilityLabel={`Desactivar caja ${item.nombre}`}
                                         onPress={() => confirmarDesactivacion(item)}
-                                        disabled={item.estado === EstadoCaja.ABIERTA}
+                                        disabled={item.estadoCaja === EstadoCaja.ABIERTA}
                                         className="ml-2 h-9 w-9 items-center justify-center disabled:opacity-30"
                                         hitSlop={8}
                                     >
@@ -532,7 +591,7 @@ export default function CajaScreen() {
                 visible={abrirCajaVisible}
                 onClose={() => setAbrirCajaVisible(false)}
                 onAbrir={handleAbrirCaja}
-                saldoInicial={caja?.saldoInicial || 0}
+                saldoInicial={Number(caja?.saldoAnterior) || 0}
             />
 
             {/* Modal: corte de caja */}
@@ -540,7 +599,7 @@ export default function CajaScreen() {
                 <ModalCorte
                     visible={corteVisible}
                     onClose={() => setCorteVisible(false)}
-                    saldoInicial={caja.saldoInicial}
+                    saldoInicial={resumen.saldoInicial}
                     ventas={resumen.ventas}
                     ingresos={resumen.ingresos}
                     gastos={resumen.gastos}
@@ -552,10 +611,6 @@ export default function CajaScreen() {
         </View>
     );
 }
-
-// =====================================================================
-// Sub-componentes de presentación
-// =====================================================================
 
 function ResumenItem({
     label,

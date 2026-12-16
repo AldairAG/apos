@@ -1,44 +1,43 @@
-import { MovimientoDto } from "@/features/movimiento/domain/types/Movimiento.types";
 import { EstadoCaja } from "../enum/Caja.Enums";
 
+export interface CorteCajaDto {
+    id: number;
+    cajaId: number;
+    saldoInicial: number;
+    saldoTotal: number;
+    efectivoContado: number | null;
+    diferencia: number | null;
+    gastosTotales: number;
+    ventasTotales: number;
+    egresosTotales: number;
+    ingresosTotales: number;
+    fechaApertura: string | null;
+    fechaCierre: string | null;
+}
+
 export interface CajaDto {
-    
     id: number;
     nombre: string;
     saldo: number;
-    saldoInicial: number;
-    estado: EstadoCaja;
-
+    saldoAnterior: number;
+    closedAt: string | null;
+    updateAt: string | null;
+    estadoCaja: EstadoCaja;
+    sucursalId: number;
+    corteActual: CorteCajaDto | null;
 }
 
+export interface CreateCajaRequest {
+    nombre: string;
+    sucursalId: number;
+}
 
-export interface CorteCajaDto {
-
-    id: number;
-
+export interface AbrirCajaRequest {
+    cajaId: number;
     saldoInicial: number;
+}
 
-    saldoFinal: number;
-
-    ingresos: number;
-
-    egresos: number;
-
-    gastos: number;
-
-    ventas: number;
-
-    estado: EstadoCaja;
-
-    movimientos: MovimientoDto[];
-
-    cerradoAt: Date;
-
-    // Auditable fields
-    updatedAt: Date;
-
-    createdAt: Date;
-
-    fecha: Date;
-
+export interface CerrarCajaRequest {
+    cajaId: number;
+    efectivoContado?: number;
 }

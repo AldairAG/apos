@@ -2,6 +2,7 @@ package com.api.apos.aplication.identidad.empresa.dto;
 
 import java.util.List;
 
+import com.api.apos.aplication.financiero.cuenta.dto.CuentaDTO;
 import com.api.apos.aplication.identidad.sucursal.dto.SucursalDTO;
 
 import jakarta.validation.constraints.NotBlank;
@@ -24,4 +25,6 @@ public class EmpresaDTO {
     private String codigo;
 
     private List<SucursalDTO> sucursales;
+
+    private List<CuentaDTO> cuentas;
 }

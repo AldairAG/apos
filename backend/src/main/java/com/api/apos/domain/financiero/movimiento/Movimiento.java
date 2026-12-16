@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.api.apos.domain.financiero.gasto.Egreso;
+import com.api.apos.domain.financiero.ingreso.Ingreso;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -41,4 +42,6 @@ public class Movimiento {
     @OneToOne(mappedBy = "movimiento")
     private Egreso egreso;
 
+    @OneToOne(mappedBy = "movimiento")
+    private Ingreso ingreso;
 }

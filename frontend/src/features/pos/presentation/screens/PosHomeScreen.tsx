@@ -335,8 +335,9 @@ const PosHomeScreen = () => {
                             );
                             const cajaLista =
                                 contextoCajaSucursalId === sucursalId &&
-                                cajaAbierta?.estado === EstadoCaja.ABIERTA &&
-                                corteCaja?.estado === EstadoCaja.ABIERTA;
+                                cajaAbierta?.estadoCaja === EstadoCaja.ABIERTA &&
+                                corteCaja !== null &&
+                                corteCaja.fechaCierre === null;
 
                             return (
                                 <View key={orden.id} className="rounded-lg border border-[#E7E0EC] bg-white p-4">
@@ -485,7 +486,7 @@ const PosHomeScreen = () => {
                                     saving ||
                                     !cajaAbierta ||
                                     !corteCaja ||
-                                    corteCaja.estado !== EstadoCaja.ABIERTA ||
+                                    corteCaja.fechaCierre !== null ||
                                     (usarPagoDividido &&
                                         pagoDividido.reduce((sum, p) => sum + p.monto, 0) <
                                         (modalCobro?.total ?? 0))

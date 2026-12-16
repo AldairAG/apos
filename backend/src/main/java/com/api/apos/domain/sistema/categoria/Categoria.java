@@ -4,6 +4,8 @@ import com.api.apos.domain.identidad.empresa.Empresa;
 import com.api.apos.domain.sistema.categoria.enums.TipoCategoria;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,6 +29,8 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nombre;
+
+    @Enumerated(EnumType.STRING)
     private TipoCategoria tipo;
 
     @ManyToOne

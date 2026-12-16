@@ -1,23 +1,24 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
-import { CajaDto } from "../../domain/Caja.types";
-import { ApiResponse } from "@/api/apiTypes";
 import { api } from "@/api/apiBase";
+import { ApiResponse } from "@/api/apiTypes";
+import { createAsyncThunk } from "@reduxjs/toolkit";
+import { CerrarCajaRequest, CorteCajaDto } from "../../domain/Caja.types";
 
 export const CerrarCajaThunk = createAsyncThunk<
-    ApiResponse<CajaDto>,
-    number,
+    ApiResponse<CorteCajaDto>,
+    CerrarCajaRequest,
     { rejectValue: string }
 >(
-    'caja/cerrarCaja',
-    async (cajaId, { rejectWithValue }) => {
+    "caja/cerrarCaja",
+    async ({ cajaId, efectivoContado }, { rejectWithValue }) => {
         try {
-            const response = await api.post<CajaDto>(`/cajas/${cajaId}/cerrar`);
+            const body = efectivoContado !== undefined ? { efectivoContado } : undefined;
+            const response = await api.post<CorteCajaDto>(`/cajas/${cajaId}/cerrar`, body);
             if (!response.success) {
                 return rejectWithValue(response.message);
             }
             return response;
         } catch (error: unknown) {
-            const errorMessage = error instanceof Error ? error.message : 'Error al cerrar la caja';
+            const errorMessage = error instanceof Error ? error.message : "Error al cerrar la caja";
             return rejectWithValue(errorMessage);
         }
     }

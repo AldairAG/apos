@@ -5,7 +5,10 @@ import com.api.apos.domain.financiero.cuenta.Cuenta;
 import com.api.apos.domain.financiero.movimiento.Movimiento;
 import com.api.apos.domain.financiero.movimiento.enums.TipoIngreso;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -25,16 +28,17 @@ import lombok.NoArgsConstructor;
 @Builder
 @Data
 public class Ingreso {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Enumerated(EnumType.STRING)
     private TipoIngreso tipoIngreso;
 
     private Long ventaId;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "movimiento_id")
     private Movimiento movimiento;
 

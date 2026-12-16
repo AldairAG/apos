@@ -15,10 +15,14 @@ export const ROUTES = {
     EMPRESA: {
       CREAR: '/empresa/crear',
     },
+    FINANZAS: {
+      PANEL: '/finanzas',
+    },
     MOVIMIENTOS: {
       CREAR_GASTO: '/movimientos/admin_crear_gasto',
       CREAR_INGRESO: '/movimientos/admin_crear_ingreso',
       CREAR_COMPRA: '/movimientos/admin_crear_compra',
+      CREAR_TRANSFERENCIA: '/finanzas',
     },
     RECETAS: {
       PANEL: '/recetas/RecetasPanel',
@@ -104,9 +108,11 @@ export const PERMISOS_POR_ROL: Record<Rol, string[]> = {
   [Rol.ADMINISTRADOR]: [
     ROUTES.ADMIN.HOME,
     ROUTES.ADMIN.EMPRESA.CREAR,
+    ROUTES.ADMIN.FINANZAS.PANEL,
     ROUTES.ADMIN.MOVIMIENTOS.CREAR_GASTO,
     ROUTES.ADMIN.MOVIMIENTOS.CREAR_INGRESO,
     ROUTES.ADMIN.MOVIMIENTOS.CREAR_COMPRA,
+    ROUTES.ADMIN.MOVIMIENTOS.CREAR_TRANSFERENCIA,
     ROUTES.ADMIN.RECETAS.PANEL,
     ROUTES.ADMIN.RECETAS.CREAR,
     ROUTES.ADMIN.MATERIALES.PANEL,
@@ -121,6 +127,7 @@ export const PERMISOS_POR_ROL: Record<Rol, string[]> = {
   ],
   [Rol.GERENTE]: [
     ROUTES.ADMIN.HOME,
+    ROUTES.ADMIN.FINANZAS.PANEL,
     ROUTES.ADMIN.PRODUCTOS.PANEL,
     ROUTES.ADMIN.CATEGORIAS.PANEL,
     ROUTES.ADMIN.MATERIALES.PANEL,

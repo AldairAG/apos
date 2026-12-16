@@ -8,6 +8,7 @@ import { apiBase } from '../api/apiBase';
 //slices
 import cajaReducer from '../features/caja/store/CajaSlice';
 import categoriaReducer from '../features/categoria/store/categoria.slice';
+import financieroReducer from '../features/financiero/store/financiero.slice';
 import inventarioReducer from '../features/inventario/store/inventario.slice';
 import materialReducer from '../features/material/store/material.slice';
 import mesaReducer from '../features/mesa/store/mesa.slice';
@@ -32,6 +33,7 @@ const rootReducer = combineReducers({
     movimiento: movimientoReducer,
     sucursal: sucursalReducer,
     caja: cajaReducer,
+    financiero: financieroReducer,
     categoria: categoriaReducer,
     material: materialReducer,
     mesa: mesaReducer,

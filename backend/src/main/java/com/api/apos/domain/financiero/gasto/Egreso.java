@@ -6,7 +6,10 @@ import com.api.apos.domain.financiero.movimiento.Movimiento;
 import com.api.apos.domain.financiero.movimiento.enums.TipoEgreso;
 import com.api.apos.domain.sistema.categoria.Categoria;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -33,6 +36,7 @@ public class Egreso {
 
     private Long materialId;
 
+    @Enumerated(EnumType.STRING)
     private TipoEgreso tipoEgreso;
 
     @ManyToOne
@@ -43,12 +47,11 @@ public class Egreso {
     @JoinColumn(name = "cuenta_id")
     private Cuenta cuenta;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "movimiento_id")
     private Movimiento movimiento;
 
     @ManyToOne
     @JoinColumn(name = "corte_caja_id")
     private CorteCaja corteCaja;
-
 }

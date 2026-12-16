@@ -343,18 +343,28 @@ const AdminHomeScreen = () => {
             </Pressable>
           </View>
 
-          <AppButton
-            title="Comprar material"
-            variant="outline"
-            leftIcon="cart-outline"
-            onPress={() =>
-              router.push(
-                `${ROUTES.ADMIN.MOVIMIENTOS.CREAR_COMPRA}${
-                  cuentaSeleccionada ? `?cuentaId=${cuentaSeleccionada.id}` : ''
-                }` as any
-              )
-            }
-          />
+          <View className="flex-row gap-3">
+            <AppButton
+              title="Finanzas y cuentas"
+              variant="outline"
+              leftIcon="wallet-outline"
+              onPress={() => router.push(ROUTES.ADMIN.FINANZAS.PANEL as any)}
+              className="flex-1"
+            />
+            <AppButton
+              title="Comprar material"
+              variant="outline"
+              leftIcon="cart-outline"
+              onPress={() =>
+                router.push(
+                  `${ROUTES.ADMIN.MOVIMIENTOS.CREAR_COMPRA}${
+                    cuentaSeleccionada ? `?cuentaId=${cuentaSeleccionada.id}` : ''
+                  }` as any
+                )
+              }
+              className="flex-1"
+            />
+          </View>
         </View>
 
         {/* Gráficas */}
