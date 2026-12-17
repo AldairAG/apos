@@ -2,6 +2,7 @@ import SucursalModuleTabs from "@/features/sucursal/presentation/components/Sucu
 import SucursalSwitcher from "@/features/sucursal/presentation/components/SucursalSwitcher";
 import { useSucursal } from "@/features/identidad/sucursal/presentation/hooks/useSucursal";
 import { MODULOS_SUCURSAL, ModuloSucursalKey } from "@/routes/routes";
+import { PALETTE } from "@/types/colors";
 import { Stack, useLocalSearchParams, usePathname } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
@@ -33,16 +34,16 @@ export default function SucursalLayout() {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" color="#1857B6" />
+      <View className="flex-1 items-center justify-center" style={{ backgroundColor: PALETTE.surface }}>
+        <ActivityIndicator size="large" color={PALETTE.primary} />
       </View>
     );
   }
 
   if (!sucursalActual) {
     return (
-      <View className="flex-1 items-center justify-center bg-white px-6">
-        <Text className="text-sm text-[#79747E] text-center">
+      <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: PALETTE.surface }}>
+        <Text className="text-sm text-center" style={{ color: PALETTE.inkSecondary }}>
           No se encontró la sucursal seleccionada.
         </Text>
       </View>
@@ -50,9 +51,16 @@ export default function SucursalLayout() {
   }
 
   return (
-    <View className="flex-1 bg-white">
-      <View className="h-14 flex-row items-center justify-between px-4 border-b border-[#E7E0EC]">
-        <Text className="text-base font-medium text-[#1C1B1F]" numberOfLines={1}>
+    <View className="flex-1" style={{ backgroundColor: PALETTE.surface }}>
+      <View
+        className="h-14 flex-row items-center justify-between px-4"
+        style={{
+          backgroundColor: PALETTE.surfaceCard,
+          borderBottomWidth: 1,
+          borderBottomColor: PALETTE.border,
+        }}
+      >
+        <Text className="text-base font-semibold" style={{ color: PALETTE.ink }} numberOfLines={1}>
           {sucursalActual.nombre}
         </Text>
         <SucursalSwitcher moduloActual={moduloActual} />

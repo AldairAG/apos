@@ -3,6 +3,8 @@ package com.api.apos.aplication.inventario.existencia.dto;
 import java.time.LocalDateTime;
 
 import com.api.apos.domain.inventario.existencia.enums.EstadoStock;
+import com.api.apos.domain.inventario.materiales.enums.TipoMaterial;
+import com.api.apos.domain.inventario.materiales.enums.UnidadMedida;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -33,4 +35,10 @@ public class ExistenciaDTO {
     private Long materialId;
 
     private String materialNombre;
+
+    private String materialMarca;
+
+    private UnidadMedida unidadMedida;
+
+    private TipoMaterial tipoMaterial;
 }

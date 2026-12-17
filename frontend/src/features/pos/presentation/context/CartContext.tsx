@@ -1,50 +1,58 @@
-// CartContext.tsx
+import { createContext, PropsWithChildren, useState } from "react";
+import type {
+  MesaPosDto,
+  ProductoPosDto,
+  TipoOrden,
+} from "../../domain/types/pos.types";
 
-import { MesaDto } from "@/features/mesa/domain/types/mesa.types";
-import { ProductoDto } from "@/features/productos/domain/types/producto.types";
-import {
-  createContext,
-  PropsWithChildren,
-  useState,
-} from "react";
-import { TipoOrden } from "../../domain/types/pos.types";
-
-export interface itemCarrito {
-    itemId: string;
-    producto: ProductoDto;
-    cantidad: number;
-    notas: string;
-    opcionesCantidad: Record<number, number>;
+export interface CartItem {
+  itemId: string;
+  producto: ProductoPosDto;
+  cantidad: number;
+  notas: string;
+  opcionesCantidad: Record<number, number>;
 }
 
-
-interface posContext {
-    carrito: itemCarrito[];
-    tipoOrden: TipoOrden | null;
-    mesaSeleccionada: MesaDto | null;
+export interface PosCartState {
+  carrito: CartItem[];
+  tipoOrden: TipoOrden;
+  mesaSeleccionada: MesaPosDto | null;
+  descuento: number;
+  editingOrdenId: number | null;
 }
 
 type CartContextType = {
-  carritoContext: posContext;
-  setCarrito: React.Dispatch<React.SetStateAction<posContext>>;
-  // Selección de modificadores en curso: compartida entre ProductosSelector y ModifierModal.
-  productoSeleccionado: ProductoDto | null;
-  setProductoSeleccionado: React.Dispatch<React.SetStateAction<ProductoDto | null>>;
+  carritoContext: PosCartState;
+  setCarrito: React.Dispatch<React.SetStateAction<PosCartState>>;
+  productoSeleccionado: ProductoPosDto | null;
+  setProductoSeleccionado: React.Dispatch<
+    React.SetStateAction<ProductoPosDto | null>
+  >;
   opcionesModificador: Record<number, number>;
-  setOpcionesModificador: React.Dispatch<React.SetStateAction<Record<number, number>>>;
+  setOpcionesModificador: React.Dispatch<
+    React.SetStateAction<Record<number, number>>
+  >;
+  notaModificador: string;
+  setNotaModificador: React.Dispatch<React.SetStateAction<string>>;
 };
 
 export const CartContext = createContext<CartContextType | null>(null);
 
 export const CartProvider = ({ children }: PropsWithChildren) => {
-
-  const [carritoContext, setCarrito] = useState<posContext>({
+  const [carritoContext, setCarrito] = useState<PosCartState>({
     carrito: [],
-    tipoOrden: null,
+    tipoOrden: "EN_MESA",
     mesaSeleccionada: null,
+    descuento: 0,
+    editingOrdenId: null,
   });
-  const [productoSeleccionado, setProductoSeleccionado] = useState<ProductoDto | null>(null);
-  const [opcionesModificador, setOpcionesModificador] = useState<Record<number, number>>({});
+
+  const [productoSeleccionado, setProductoSeleccionado] =
+    useState<ProductoPosDto | null>(null);
+  const [opcionesModificador, setOpcionesModificador] = useState<
+    Record<number, number>
+  >({});
+  const [notaModificador, setNotaModificador] = useState("");
 
   return (
     <CartContext.Provider
@@ -55,10 +63,11 @@ export const CartProvider = ({ children }: PropsWithChildren) => {
         setProductoSeleccionado,
         opcionesModificador,
         setOpcionesModificador,
+        notaModificador,
+        setNotaModificador,
       }}
     >
       {children}
     </CartContext.Provider>
   );
 };
-

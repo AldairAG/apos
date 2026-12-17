@@ -1,7 +1,11 @@
 package com.api.apos.aplication.catalogo.producto.dto;
 
 import java.math.BigDecimal;
+import java.util.List;
 
+import com.api.apos.aplication.catalogo.ingrediente.dto.IngredienteDTO;
+
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -37,4 +41,7 @@ public class ProductoDTO {
     private Long empresaId;
 
     private Long categoriaId;
+
+    @Valid
+    private List<IngredienteDTO> ingredientes;
 }

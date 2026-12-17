@@ -1,51 +1,72 @@
-import { TIPO_ORDEN_LABELS, type TipoOrden } from "@/features/pos/domain/types/pos.types";
-import { Ionicons } from "@expo/vector-icons";
-import { Pressable, View, Text } from "react-native";
+import { MaterialIcons } from "@expo/vector-icons";
+import { Pressable, Text, View } from "react-native";
+import {
+  TIPO_ORDEN_LABELS,
+  type TipoOrden,
+} from "@/features/pos/domain/types/pos.types";
+import { PALETTE } from "@/types/colors";
 
 interface OrderTypeSelectorProps {
-    selectedType: TipoOrden | null;
-    onSelectType: (type: TipoOrden) => void;
+  selectedType: TipoOrden;
+  onSelectType: (type: TipoOrden) => void;
 }
 
-const orderTypeIcons: Record<TipoOrden, keyof typeof Ionicons.glyphMap> = {
-    EN_MESA: "restaurant",
-    PARA_LLEVAR: "bag-handle",
-    RECOGER: "cube",
-    DELIVERY: "location",
-};
+const ORDER_TYPES: {
+  type: TipoOrden;
+  icon: keyof typeof MaterialIcons.glyphMap;
+}[] = [
+  { type: "EN_MESA", icon: "restaurant" },
+  { type: "PARA_LLEVAR", icon: "shopping-bag" },
+  { type: "RECOGER", icon: "storefront" },
+  { type: "DELIVERY", icon: "delivery-dining" },
+];
 
-export default function OrderTypeSelector({ selectedType, onSelectType }: OrderTypeSelectorProps) {
-    const types: TipoOrden[] = ["EN_MESA", "PARA_LLEVAR", "RECOGER", "DELIVERY"];
-
-    return (
-        <View className="mb-4 gap-3">
-            <Text className="text-sm font-medium text-[#49454F]">Tipo de orden</Text>
-            <View className="flex-row flex-wrap gap-3">
-                {types.map((type) => (
-                    <Pressable
-                        key={type}
-                        onPress={() => onSelectType(type)}
-                        className={`flex-1 min-w-[100px] flex-row items-center justify-center gap-2 rounded-xl px-4 py-3 border-2 ${
-                            selectedType === type
-                                ? "border-[#1857B6] bg-[#EAF1FC]"
-                                : "border-[#E7E0EC] bg-white"
-                        }`}
-                    >
-                        <Ionicons
-                            name={orderTypeIcons[type]}
-                            size={20}
-                            color={selectedType === type ? "#1857B6" : "#79747E"}
-                        />
-                        <Text
-                            className={`text-xs font-semibold text-center ${
-                                selectedType === type ? "text-[#1857B6]" : "text-[#49454F]"
-                            }`}
-                        >
-                            {TIPO_ORDEN_LABELS[type]}
-                        </Text>
-                    </Pressable>
-                ))}
-            </View>
-        </View>
-    );
+export default function OrderTypeSelector({
+  selectedType,
+  onSelectType,
+}: OrderTypeSelectorProps) {
+  return (
+    <View className="gap-2">
+      <Text
+        className="text-xs font-semibold uppercase tracking-wider"
+        style={{ color: PALETTE.inkSecondary }}
+      >
+        Tipo de servicio
+      </Text>
+      <View className="flex-row flex-wrap gap-2">
+        {ORDER_TYPES.map(({ type, icon }) => {
+          const active = selectedType === type;
+          return (
+            <Pressable
+              key={type}
+              onPress={() => onSelectType(type)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              className="flex-row items-center gap-2 rounded-full border px-3.5 py-2 active:opacity-80"
+              style={{
+                backgroundColor: active
+                  ? PALETTE.primaryContainer
+                  : PALETTE.surfaceCard,
+                borderColor: active ? PALETTE.primary : PALETTE.border,
+              }}
+            >
+              <MaterialIcons
+                name={icon}
+                size={16}
+                color={active ? PALETTE.primary : PALETTE.inkSecondary}
+              />
+              <Text
+                className="text-xs font-semibold"
+                style={{
+                  color: active ? PALETTE.primary : PALETTE.inkSecondary,
+                }}
+              >
+                {TIPO_ORDEN_LABELS[type]}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
 }

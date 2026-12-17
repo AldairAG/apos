@@ -1,150 +1,233 @@
-import ModalHeader from "@/components/modal/ModalHeader";
-import { Ionicons } from "@expo/vector-icons";
-import { Modal as RNModal, Pressable, ScrollView, Text, View } from "react-native";
-import useCart from "../hook/useCart";
+import { MaterialIcons } from "@expo/vector-icons";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { moneda } from "@/helpers/FormatHelpers";
+import { PALETTE } from "@/types/colors";
+import useCart from "../hook/useCart";
 
 export default function ModifierModal() {
+  const {
+    productoSeleccionado,
+    opcionesModificador,
+    setOpcionesModificador,
+    notaModificador,
+    setNotaModificador,
+    confirmarModificadores,
+    cerrarModalModificadores,
+  } = useCart();
 
-    const { productoSeleccionado: producto, opcionesModificador: opcionesCantidad, onChangeOpcion, confirmarModificadores: onConfirm, clearProductoSeleccionado, } = useCart();
+  if (!productoSeleccionado) {
+    return null;
+  }
 
-    const modificadoresConOpciones = (producto?.modificadores ?? []).filter(
-        (mod) => mod.opciones && mod.opciones.length > 0
-    );
+  const precioBase = Number(productoSeleccionado.precio ?? 0);
+  let extrasTotal = 0;
+  productoSeleccionado.modificadores?.forEach((mod) =>
+    mod.opciones?.forEach((op) => {
+      const cant = opcionesModificador[op.id] ?? 0;
+      extrasTotal += Number(op.precio ?? 0) * cant;
+    })
+  );
+  const totalEstimado = precioBase + extrasTotal;
 
-    const totalExtra = producto
-        ? (producto.modificadores ?? [])
-              .flatMap((mod) => mod.opciones)
-              .filter((op) => op.id !== undefined && (opcionesCantidad[op.id] ?? 0) > 0)
-              .reduce((sum, op) => sum + op.precio * (opcionesCantidad[op.id!] ?? 0), 0)
-        : 0;
+  const ajustarOpcion = (opcionId: number, delta: number, maximo?: number | null) => {
+    setOpcionesModificador((prev) => {
+      const actual = prev[opcionId] ?? 0;
+      let siguiente = Math.max(0, actual + delta);
+      if (maximo && maximo > 0) {
+        siguiente = Math.min(siguiente, maximo);
+      }
+      const next = { ...prev };
+      if (siguiente === 0) delete next[opcionId];
+      else next[opcionId] = siguiente;
+      return next;
+    });
+  };
 
-    return (
-        <RNModal visible={producto !== null} animationType="slide" transparent onRequestClose={clearProductoSeleccionado}>
-            <View className="flex-1 justify-end bg-black/40">
-                <View className="max-h-[80%] rounded-t-3xl bg-white">
-                    <ModalHeader
-                        title={producto ? `Modificadores: ${producto.nombre}` : "Modificadores"}
-                        onClose={clearProductoSeleccionado}
-                    />
-
-                    <ScrollView className="px-4 py-4" contentContainerStyle={{ paddingBottom: 24 }}>
-                        {modificadoresConOpciones.length === 0 ? (
-                            <View className="items-center py-8">
-                                <Ionicons name="checkmark-circle" size={32} color="#2E7D32" />
-                                <Text className="mt-3 text-sm text-[#79747E]">
-                                    Este producto no tiene modificadores.
-                                </Text>
-                            </View>
-                        ) : (
-                            <View className="gap-4">
-                                {modificadoresConOpciones.map((modificador) => (
-                                    <View
-                                        key={modificador.id ?? modificador.nombre}
-                                        className="gap-3 rounded-xl border border-[#E7E0EC] bg-[#F9F7FA] p-4"
-                                    >
-                                        <View>
-                                            <Text className="text-sm font-semibold text-[#1C1B1F]">
-                                                {modificador.nombre}
-                                            </Text>
-                                            <Text className="mt-1 text-xs text-[#79747E]">
-                                                Selecciona las opciones
-                                            </Text>
-                                        </View>
-
-                                        <View className="gap-2">
-                                            {modificador.opciones.map((opcion) => {
-                                                const cantidad = opcion.id ? opcionesCantidad[opcion.id] ?? 0 : 0;
-                                                return (
-                                                    <View
-                                                        key={opcion.id ?? opcion.nombre}
-                                                        className={`flex-row items-center justify-between rounded-lg px-3 py-3 border ${
-                                                            cantidad > 0
-                                                                ? "border-[#1857B6] bg-[#EAF1FC]"
-                                                                : "border-[#D8D2DC] bg-white"
-                                                        }`}
-                                                    >
-                                                        <View className="flex-1">
-                                                            <Text
-                                                                className={`text-sm font-medium ${
-                                                                    cantidad > 0
-                                                                        ? "text-[#1857B6]"
-                                                                        : "text-[#1C1B1F]"
-                                                                }`}
-                                                            >
-                                                                {opcion.nombre}
-                                                            </Text>
-                                                            <Text className="mt-1 text-xs text-[#79747E]">
-                                                                +{moneda(opcion.precio)}
-                                                            </Text>
-                                                        </View>
-                                                        <View className="flex-row items-center gap-2">
-                                                            {cantidad > 0 && (
-                                                                <Pressable
-                                                                    onPress={() =>
-                                                                        opcion.id &&
-                                                                        onChangeOpcion(opcion.id, -1)
-                                                                    }
-                                                                    accessibilityLabel={`Quitar ${opcion.nombre}`}
-                                                                >
-                                                                    <Ionicons
-                                                                        name="remove-circle"
-                                                                        size={24}
-                                                                        color="#1857B6"
-                                                                    />
-                                                                </Pressable>
-                                                            )}
-                                                            {cantidad > 0 && (
-                                                                <Text className="min-w-[24px] text-center text-sm font-semibold text-[#1C1B1F]">
-                                                                    {cantidad}
-                                                                </Text>
-                                                            )}
-                                                            <Pressable
-                                                                onPress={() =>
-                                                                    opcion.id && onChangeOpcion(opcion.id, 1)
-                                                                }
-                                                                accessibilityLabel={`Agregar ${opcion.nombre}`}
-                                                            >
-                                                                <Ionicons
-                                                                    name="add-circle"
-                                                                    size={24}
-                                                                    color={
-                                                                        cantidad > 0 ? "#1857B6" : "#1857B6"
-                                                                    }
-                                                                />
-                                                            </Pressable>
-                                                        </View>
-                                                    </View>
-                                                );
-                                            })}
-                                        </View>
-                                    </View>
-                                ))}
-
-                                {totalExtra > 0 && (
-                                    <View className="rounded-lg border border-[#1857B6] bg-[#EAF1FC] p-3">
-                                        <Text className="text-xs text-[#79747E]">Total adicional</Text>
-                                        <Text className="mt-1 text-lg font-bold text-[#1857B6]">
-                                            {moneda(totalExtra)}
-                                        </Text>
-                                    </View>
-                                )}
-                            </View>
-                        )}
-                    </ScrollView>
-
-                    <View className="border-t border-[#E7E0EC] px-4 py-4">
-                        <Pressable
-                            onPress={onConfirm}
-                            className="rounded-lg bg-[#1857B6] px-4 py-3"
-                        >
-                            <Text className="text-center font-semibold text-white">
-                                Confirmar{totalExtra > 0 ? ` +${moneda(totalExtra)}` : ""}
-                            </Text>
-                        </Pressable>
-                    </View>
-                </View>
+  return (
+    <Modal
+      visible={productoSeleccionado !== null}
+      transparent
+      animationType="slide"
+      onRequestClose={cerrarModalModificadores}
+    >
+      <View className="flex-1 justify-end bg-black/45">
+        <View
+          className="max-h-[88%] rounded-t-3xl"
+          style={{ backgroundColor: PALETTE.surfaceCard }}
+        >
+          {/* Header */}
+          <View
+            className="flex-row items-center justify-between border-b px-5 py-4"
+            style={{ borderBottomColor: PALETTE.border }}
+          >
+            <View className="flex-1 pr-3">
+              <Text
+                className="text-base font-bold"
+                style={{ color: PALETTE.ink }}
+              >
+                {productoSeleccionado.nombre}
+              </Text>
+              <Text className="text-xs" style={{ color: PALETTE.inkSecondary }}>
+                Precio base: {moneda(precioBase)}
+              </Text>
             </View>
-        </RNModal>
-    );
+            <Pressable
+              onPress={cerrarModalModificadores}
+              accessibilityLabel="Cerrar modificadores"
+              className="h-9 w-9 items-center justify-center rounded-full"
+              style={{ backgroundColor: PALETTE.surfaceMuted }}
+            >
+              <MaterialIcons name="close" size={20} color={PALETTE.ink} />
+            </Pressable>
+          </View>
+
+          <ScrollView className="px-5 py-4" contentContainerStyle={{ gap: 16 }}>
+            {productoSeleccionado.modificadores?.map((modificador) => (
+              <View key={modificador.id} className="gap-2">
+                <Text
+                  className="text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: PALETTE.inkSecondary }}
+                >
+                  {modificador.nombre}
+                </Text>
+
+                <View className="gap-2">
+                  {modificador.opciones.map((opcion) => {
+                    const cantidad = opcionesModificador[opcion.id] ?? 0;
+                    const activo = cantidad > 0;
+                    return (
+                      <View
+                        key={opcion.id}
+                        className="flex-row items-center justify-between rounded-xl border px-3.5 py-2.5"
+                        style={{
+                          backgroundColor: activo
+                            ? PALETTE.primaryContainer
+                            : PALETTE.surface,
+                          borderColor: activo
+                            ? PALETTE.primary
+                            : PALETTE.border,
+                        }}
+                      >
+                        <View className="flex-1 pr-2">
+                          <Text
+                            className="text-sm font-semibold"
+                            style={{
+                              color: activo ? PALETTE.primary : PALETTE.ink,
+                            }}
+                          >
+                            {opcion.nombre}
+                          </Text>
+                          <Text
+                            className="text-xs"
+                            style={{ color: PALETTE.inkSecondary }}
+                          >
+                            +{moneda(opcion.precio)}
+                            {opcion.maximo ? ` (máx. ${opcion.maximo})` : ""}
+                          </Text>
+                        </View>
+
+                        <View className="flex-row items-center gap-2">
+                          <Pressable
+                            onPress={() =>
+                              ajustarOpcion(opcion.id, -1, opcion.maximo)
+                            }
+                            disabled={cantidad === 0}
+                            className="h-8 w-8 items-center justify-center rounded-full border"
+                            style={{
+                              borderColor: PALETTE.borderStrong,
+                              backgroundColor: PALETTE.surfaceCard,
+                              opacity: cantidad === 0 ? 0.4 : 1,
+                            }}
+                          >
+                            <MaterialIcons
+                              name="remove"
+                              size={16}
+                              color={PALETTE.ink}
+                            />
+                          </Pressable>
+
+                          <Text
+                            className="min-w-[22px] text-center text-sm font-bold"
+                            style={{ color: PALETTE.ink }}
+                          >
+                            {cantidad}
+                          </Text>
+
+                          <Pressable
+                            onPress={() =>
+                              ajustarOpcion(opcion.id, 1, opcion.maximo)
+                            }
+                            className="h-8 w-8 items-center justify-center rounded-full"
+                            style={{ backgroundColor: PALETTE.primary }}
+                          >
+                            <MaterialIcons
+                              name="add"
+                              size={16}
+                              color={PALETTE.onPrimary}
+                            />
+                          </Pressable>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              </View>
+            ))}
+
+            <View className="gap-1.5">
+              <Text
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: PALETTE.inkSecondary }}
+              >
+                Notas de preparación
+              </Text>
+              <TextInput
+                value={notaModificador}
+                onChangeText={setNotaModificador}
+                placeholder="Ej. sin cebolla, término medio..."
+                placeholderTextColor={PALETTE.inkMuted}
+                className="rounded-xl border px-3.5 py-2.5 text-sm"
+                style={{
+                  backgroundColor: PALETTE.surface,
+                  borderColor: PALETTE.border,
+                  color: PALETTE.ink,
+                }}
+              />
+            </View>
+          </ScrollView>
+
+          <View
+            className="border-t px-5 py-4"
+            style={{ borderTopColor: PALETTE.border }}
+          >
+            <Pressable
+              onPress={confirmarModificadores}
+              className="flex-row items-center justify-between rounded-full px-5 py-3.5 active:opacity-85"
+              style={{ backgroundColor: PALETTE.primary }}
+            >
+              <Text
+                className="text-sm font-semibold"
+                style={{ color: PALETTE.onPrimary }}
+              >
+                Agregar al carrito
+              </Text>
+              <Text
+                className="text-sm font-bold"
+                style={{ color: PALETTE.onPrimary }}
+              >
+                {moneda(totalEstimado)}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
 }

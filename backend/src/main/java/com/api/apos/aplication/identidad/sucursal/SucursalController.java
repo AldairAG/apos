@@ -19,6 +19,7 @@ import com.api.apos.aplication.identidad.sucursal.query.ListSucursalesByEmpresaQ
 import com.api.apos.aplication.identidad.sucursal.usecase.CreateSucursalUseCase;
 import com.api.apos.aplication.identidad.sucursal.usecase.DeleteSucursalUseCase;
 import com.api.apos.aplication.identidad.sucursal.usecase.UpdateSucursalUseCase;
+import com.api.apos.domain.identidad.auth.AuthService;
 import com.api.apos.helpers.ApiResponseWrapper;
 
 import jakarta.validation.Valid;
@@ -34,6 +35,13 @@ public class SucursalController {
     private final CreateSucursalUseCase createSucursalUseCase;
     private final UpdateSucursalUseCase updateSucursalUseCase;
     private final DeleteSucursalUseCase deleteSucursalUseCase;
+    private final AuthService authService;
+
+    @GetMapping
+    public ResponseEntity<ApiResponseWrapper<List<SucursalDTO>>> listByCurrentEmpresa() {
+        Long empresaId = authService.getCurrentEmpresaId();
+        return ResponseEntity.ok(ApiResponseWrapper.success(listSucursalesByEmpresaQuery.execute(empresaId)));
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponseWrapper<SucursalDTO>> getById(@PathVariable Long id) {

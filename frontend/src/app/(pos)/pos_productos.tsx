@@ -1,6 +1,6 @@
-import ProductosSelector from "@/features/pos/presentation/components/ProductosSelector";
+import { Redirect } from "expo-router";
+import { ROUTES } from "@/routes/routes";
 
-// Ruta: /pos_productos — paso 2 del flujo POS (productos y carrito).
-export default function PosProductos() {
-  return <ProductosSelector />;
+export default function PosProductosRedirect() {
+  return <Redirect href={ROUTES.POS.HOME as any} />;
 }

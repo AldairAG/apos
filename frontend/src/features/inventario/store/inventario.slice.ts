@@ -1,98 +1,194 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { obtenerInventarioThunk } from "../aplication/query/ObtenerInventarioThunk";
-import { obtenerMovimientosThunk } from "../aplication/query/ObtenerMovimientosThunk";
-import { producirMaterialThunk } from "../aplication/usecase/ProducirMaterialThunk";
-import { registrarMovimientoThunk } from "../aplication/usecase/RegistrarMovimientoThunk";
-import type { ExistenciaDto, InventarioPage, MovimientoInventarioDto } from "../domain/types/inventario.types";
-import { editarExistenciaMinimaThunk } from "../aplication/usecase/EditarExistenciaMinima";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import type {
+  AjustarExistenciaRequest,
+  CreateExistenciaRequest,
+  ExistenciaDto,
+  MaterialCatalogoDto,
+  MovimientoInventarioDto,
+  UpdateExistenciaMinimaRequest,
+} from "../domain/types/inventario.types";
+import { inventarioApi } from "../infrastructure/inventarioApi";
 
 interface InventarioState {
-    existencias: ExistenciaDto[];
-    movimientos: MovimientoInventarioDto[];
-    pageInfo: Pick<InventarioPage<ExistenciaDto>, "page" | "size" | "totalElements" | "totalPages" | "last">;
-    movimientosPageInfo: Pick<InventarioPage<MovimientoInventarioDto>, "page" | "size" | "totalElements" | "totalPages" | "last">;
-    loading: boolean;
-    saving: boolean;
-    error: string | null;
+  existencias: ExistenciaDto[];
+  movimientos: MovimientoInventarioDto[];
+  materialesCatalogo: MaterialCatalogoDto[];
+  loading: boolean;
+  loadingMovimientos: boolean;
+  saving: boolean;
+  error: string | null;
 }
 
 const initialState: InventarioState = {
-    existencias: [],
-    movimientos: [],
-    pageInfo: { page: 0, size: 100, totalElements: 0, totalPages: 0, last: true },
-    movimientosPageInfo: { page: 0, size: 100, totalElements: 0, totalPages: 0, last: true },
-    loading: false,
-    saving: false,
-    error: null,
+  existencias: [],
+  movimientos: [],
+  materialesCatalogo: [],
+  loading: false,
+  loadingMovimientos: false,
+  saving: false,
+  error: null,
+};
+
+export const fetchExistenciasBySucursal = createAsyncThunk(
+  "inventario/fetchExistenciasBySucursal",
+  async (sucursalId: number, { rejectWithValue }) => {
+    try {
+      return await inventarioApi.listExistenciasBySucursal(sucursalId);
+    } catch (e: any) {
+      return rejectWithValue(e?.message || "No se pudo cargar el inventario");
+    }
+  }
+);
+
+export const fetchMovimientosBySucursal = createAsyncThunk(
+  "inventario/fetchMovimientosBySucursal",
+  async (sucursalId: number, { rejectWithValue }) => {
+    try {
+      return await inventarioApi.listMovimientosBySucursal(sucursalId);
+    } catch (e: any) {
+      return rejectWithValue(e?.message || "No se pudo cargar el historial de movimientos");
+    }
+  }
+);
+
+export const fetchMaterialesCatalogo = createAsyncThunk(
+  "inventario/fetchMaterialesCatalogo",
+  async (empresaId: number, { rejectWithValue }) => {
+    try {
+      return await inventarioApi.listMaterialesByEmpresa(empresaId);
+    } catch (e: any) {
+      return rejectWithValue(e?.message || "No se pudo cargar el catálogo de materiales");
+    }
+  }
+);
+
+export const createExistenciaThunk = createAsyncThunk(
+  "inventario/createExistencia",
+  async (payload: CreateExistenciaRequest, { rejectWithValue }) => {
+    try {
+      return await inventarioApi.createExistencia(payload);
+    } catch (e: any) {
+      return rejectWithValue(e?.message || "No se pudo registrar la existencia");
+    }
+  }
+);
+
+export const ajustarExistenciaThunk = createAsyncThunk(
+  "inventario/ajustarExistencia",
+  async (
+    { id, payload }: { id: number; payload: AjustarExistenciaRequest },
+    { rejectWithValue }
+  ) => {
+    try {
+      return await inventarioApi.ajustarExistencia(id, payload);
+    } catch (e: any) {
+      return rejectWithValue(e?.message || "No se pudo registrar el movimiento");
+    }
+  }
+);
+
+export const updateExistenciaMinimaThunk = createAsyncThunk(
+  "inventario/updateExistenciaMinima",
+  async (
+    { id, payload }: { id: number; payload: UpdateExistenciaMinimaRequest },
+    { rejectWithValue }
+  ) => {
+    try {
+      return await inventarioApi.updateExistenciaMinima(id, payload);
+    } catch (e: any) {
+      return rejectWithValue(e?.message || "No se pudo actualizar la existencia mínima");
+    }
+  }
+);
+
+const upsertExistencia = (list: ExistenciaDto[], item: ExistenciaDto) => {
+  const index = list.findIndex((x) => x.id === item.id);
+  if (index >= 0) {
+    list[index] = item;
+  } else {
+    list.unshift(item);
+  }
 };
 
 const inventarioSlice = createSlice({
-    name: "inventario",
-    initialState,
-    reducers: {},
-    extraReducers: (builder) => {
-        builder.addCase(obtenerInventarioThunk.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        });
-        builder.addCase(obtenerInventarioThunk.fulfilled, (state, action) => {
-            state.loading = false;
-            state.existencias = action.payload.data.content;
-            const { content: _content, ...pageInfo } = action.payload.data;
-            state.pageInfo = pageInfo;
-        });
-        builder.addCase(obtenerInventarioThunk.rejected, (state, action: PayloadAction<string | undefined>) => {
-            state.loading = false;
-            state.error = action.payload ?? "Error al consultar inventario";
-        });
-        builder.addCase(obtenerMovimientosThunk.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        });
-        builder.addCase(obtenerMovimientosThunk.fulfilled, (state, action) => {
-            state.loading = false;
-            state.movimientos = action.payload.data.content;
-            const { content: _content, ...pageInfo } = action.payload.data;
-            state.movimientosPageInfo = pageInfo;
-        });
-        builder.addCase(obtenerMovimientosThunk.rejected, (state, action: PayloadAction<string | undefined>) => {
-            state.loading = false;
-            state.error = action.payload ?? "Error al consultar movimientos";
-        });
-        builder.addCase(registrarMovimientoThunk.pending, (state) => {
-            state.saving = true;
-            state.error = null;
-        });
-        builder.addCase(registrarMovimientoThunk.fulfilled, (state) => {
-            state.saving = false;
-        });
-        builder.addCase(registrarMovimientoThunk.rejected, (state, action: PayloadAction<string | undefined>) => {
-            state.saving = false;
-            state.error = action.payload ?? "Error al registrar el movimiento";
-        });
-        builder.addCase(producirMaterialThunk.pending, (state) => {
-            state.saving = true;
-            state.error = null;
-        });
-        builder.addCase(producirMaterialThunk.fulfilled, (state) => {
-            state.saving = false;
-        });
-        builder.addCase(producirMaterialThunk.rejected, (state, action: PayloadAction<string | undefined>) => {
-            state.saving = false;
-            state.error = action.payload ?? "Error al producir material";
-        });
-        builder.addCase(editarExistenciaMinimaThunk.pending, (state) => {
-            state.saving = true;
-            state.error = null;
-        });
-        builder.addCase(editarExistenciaMinimaThunk.fulfilled, (state) => {
-            state.saving = false;
-        });
-        builder.addCase(editarExistenciaMinimaThunk.rejected, (state, action: PayloadAction<string | undefined>) => {
-            state.saving = false;
-            state.error = action.payload ?? "Error al editar la existencia mínima";
-        });
+  name: "inventario",
+  initialState,
+  reducers: {
+    clearInventarioError(state) {
+      state.error = null;
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchExistenciasBySucursal.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchExistenciasBySucursal.fulfilled, (state, action) => {
+        state.loading = false;
+        state.existencias = action.payload;
+      })
+      .addCase(fetchExistenciasBySucursal.rejected, (state, action) => {
+        state.loading = false;
+        state.error = (action.payload as string) || "No se pudo cargar el inventario";
+      })
+
+      .addCase(fetchMovimientosBySucursal.pending, (state) => {
+        state.loadingMovimientos = true;
+      })
+      .addCase(fetchMovimientosBySucursal.fulfilled, (state, action) => {
+        state.loadingMovimientos = false;
+        state.movimientos = action.payload;
+      })
+      .addCase(fetchMovimientosBySucursal.rejected, (state, action) => {
+        state.loadingMovimientos = false;
+        state.error = (action.payload as string) || "No se pudo cargar el historial de movimientos";
+      })
+
+      .addCase(fetchMaterialesCatalogo.fulfilled, (state, action) => {
+        state.materialesCatalogo = action.payload;
+      })
+
+      .addCase(createExistenciaThunk.pending, (state) => {
+        state.saving = true;
+        state.error = null;
+      })
+      .addCase(createExistenciaThunk.fulfilled, (state, action) => {
+        state.saving = false;
+        upsertExistencia(state.existencias, action.payload);
+      })
+      .addCase(createExistenciaThunk.rejected, (state, action) => {
+        state.saving = false;
+        state.error = (action.payload as string) || "No se pudo registrar la existencia";
+      })
+
+      .addCase(ajustarExistenciaThunk.pending, (state) => {
+        state.saving = true;
+        state.error = null;
+      })
+      .addCase(ajustarExistenciaThunk.fulfilled, (state, action) => {
+        state.saving = false;
+        upsertExistencia(state.existencias, action.payload);
+      })
+      .addCase(ajustarExistenciaThunk.rejected, (state, action) => {
+        state.saving = false;
+        state.error = (action.payload as string) || "No se pudo registrar el movimiento";
+      })
+
+      .addCase(updateExistenciaMinimaThunk.pending, (state) => {
+        state.saving = true;
+        state.error = null;
+      })
+      .addCase(updateExistenciaMinimaThunk.fulfilled, (state, action) => {
+        state.saving = false;
+        upsertExistencia(state.existencias, action.payload);
+      })
+      .addCase(updateExistenciaMinimaThunk.rejected, (state, action) => {
+        state.saving = false;
+        state.error = (action.payload as string) || "No se pudo actualizar la existencia mínima";
+      });
+  },
 });
 
+export const { clearInventarioError } = inventarioSlice.actions;
 export default inventarioSlice.reducer;

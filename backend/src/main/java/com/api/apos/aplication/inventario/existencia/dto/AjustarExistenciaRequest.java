@@ -22,4 +22,6 @@ public class AjustarExistenciaRequest {
 
     @NotNull(message = "La cantidad es obligatoria")
     private Double cantidad;
+
+    private String nota;
 }

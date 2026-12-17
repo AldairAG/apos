@@ -50,6 +50,7 @@ export const ROUTES = {
     DASHBOARD: 'dashboard',
     CATEGORIA: 'categoria',
     INVENTARIO: 'inventario',
+    PRODUCCION: 'produccion',
     CAJA: 'caja',
     MESAS: 'mesas',
     ORDENES: 'ordenes',
@@ -69,6 +70,7 @@ export const ROUTES = {
 export const MODULOS_SUCURSAL = [
   { key: ROUTES.SUCURSAL.DASHBOARD, label: 'Panel' },
   { key: ROUTES.SUCURSAL.INVENTARIO, label: 'Inventario' },
+  { key: ROUTES.SUCURSAL.PRODUCCION, label: 'Producción' },
   { key: ROUTES.SUCURSAL.CAJA, label: 'Caja' },
   { key: ROUTES.SUCURSAL.MESAS, label: 'Mesas' },
   { key: ROUTES.SUCURSAL.ORDENES, label: 'Órdenes' },

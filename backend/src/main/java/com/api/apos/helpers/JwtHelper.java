@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import com.api.apos.domain.identidad.usuario.Usuario;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -29,6 +31,13 @@ public class JwtHelper {
         return extractClaim(token, Claims::getSubject);
     }
 
+    public Long extractEmpresaId(String token) {
+        return extractClaim(token, claims -> {
+            Number empresaId = claims.get("empresaId", Number.class);
+            return empresaId != null ? empresaId.longValue() : null;
+        });
+    }
+
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
@@ -44,6 +53,10 @@ public class JwtHelper {
                 .orElse("USER");
         
         claims.put("rol", rol);
+
+        if (userDetails instanceof Usuario usuario && usuario.getEmpresa() != null) {
+            claims.put("empresaId", usuario.getEmpresa().getId());
+        }
         
         return generateToken(claims, userDetails);
     }

@@ -10,6 +10,7 @@ import cajaReducer from '../features/caja/store/CajaSlice';
 import categoriaReducer from '../features/categoria/store/categoria.slice';
 import financieroReducer from '../features/financiero/store/financiero.slice';
 import inventarioReducer from '../features/inventario/store/inventario.slice';
+import produccionReducer from '../features/produccion/store/produccion.slice';
 import materialReducer from '../features/material/store/material.slice';
 import mesaReducer from '../features/mesa/store/mesa.slice';
 import modificadorReducer from '../features/modificador/store/modificador.slice';
@@ -42,6 +43,7 @@ const rootReducer = combineReducers({
     pos: posReducer,
     receta: recetaReducer,
     inventario: inventarioReducer,
+    produccion: produccionReducer,
 });
 
 const persistedReducer = persistReducer(

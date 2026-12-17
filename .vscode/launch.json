@@ -19,11 +19,10 @@
       "webRoot": "${workspaceFolder}/frontend",
       "sourceMaps": true,
       "preLaunchTask": "Expo Web: Start",
-      "sourceMapPathOverrides": {
-        "webpack:///./~/*": "${workspaceFolder}/frontend/node_modules/*",
-        "webpack:///./*": "${workspaceFolder}/frontend/*",
-        "webpack:///*": "*"
-      }
+      "resolveSourceMapLocations": [
+        "http://localhost:8081/**",
+        "${workspaceFolder}/frontend/**"
+      ]
     }
   ],
   "compounds": [

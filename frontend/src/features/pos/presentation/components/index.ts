@@ -1,6 +1,10 @@
 export { default as OrderTypeSelector } from "./OrderTypeSelector";
-export { default as TableSelector } from "./TableSelector";
-export { default as CartSummary } from "./CartSummary";
-export { default as PaymentMethods } from "./PaymentMethods";
-export { default as SplitPayment } from "./SplitPayment";
+export { default as MesaGridSelector } from "./MesaGridSelector";
+export { default as ProductosSelector } from "./ProductosSelector";
 export { default as ModifierModal } from "./ModifierModal";
+export { default as CartPanel } from "./CartPanel";
+export { default as ModalCart } from "./ModalCart";
+export { default as CartSummary } from "./CartSummary";
+export { default as OrdenesTab } from "./OrdenesTab";
+export { default as CobrarOrdenModal } from "./CobrarOrdenModal";
+export { default as VentasTab } from "./VentasTab";

@@ -15,9 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.api.apos.aplication.inventario.existencia.dto.AjustarExistenciaRequest;
 import com.api.apos.aplication.inventario.existencia.dto.ElaborarRecetaRequest;
 import com.api.apos.aplication.inventario.existencia.dto.ExistenciaDTO;
+import com.api.apos.aplication.inventario.existencia.dto.MovimientoInventarioDTO;
 import com.api.apos.aplication.inventario.existencia.dto.UpdateExistenciaMinimaRequest;
 import com.api.apos.aplication.inventario.existencia.query.GetExistenciaByIdQuery;
 import com.api.apos.aplication.inventario.existencia.query.ListExistenciasBySucursalQuery;
+import com.api.apos.aplication.inventario.existencia.query.ListMovimientosInventarioBySucursalQuery;
 import com.api.apos.aplication.inventario.existencia.usecase.AjustarExistenciaUseCase;
 import com.api.apos.aplication.inventario.existencia.usecase.CreateExistenciaUseCase;
 import com.api.apos.aplication.inventario.existencia.usecase.ElaborarRecetaUseCase;
@@ -33,6 +35,7 @@ import lombok.RequiredArgsConstructor;
 public class ExistenciaController {
 
     private final ListExistenciasBySucursalQuery listExistenciasBySucursalQuery;
+    private final ListMovimientosInventarioBySucursalQuery listMovimientosInventarioBySucursalQuery;
     private final GetExistenciaByIdQuery getExistenciaByIdQuery;
     private final CreateExistenciaUseCase createExistenciaUseCase;
     private final AjustarExistenciaUseCase ajustarExistenciaUseCase;
@@ -42,6 +45,13 @@ public class ExistenciaController {
     @GetMapping("/sucursal/{sucursalId}")
     public ResponseEntity<ApiResponseWrapper<List<ExistenciaDTO>>> listBySucursal(@PathVariable Long sucursalId) {
         return ResponseEntity.ok(ApiResponseWrapper.success(listExistenciasBySucursalQuery.execute(sucursalId)));
+    }
+
+    @GetMapping("/sucursal/{sucursalId}/movimientos")
+    public ResponseEntity<ApiResponseWrapper<List<MovimientoInventarioDTO>>> listMovimientosBySucursal(
+            @PathVariable Long sucursalId) {
+        return ResponseEntity.ok(ApiResponseWrapper.success(
+                listMovimientosInventarioBySucursalQuery.execute(sucursalId)));
     }
 
     @GetMapping("/{id}")

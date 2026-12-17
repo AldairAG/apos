@@ -23,6 +23,9 @@ public class ExistenciaMapper {
                 .sucursalId(existencia.getSucursal() != null ? existencia.getSucursal().getId() : null)
                 .materialId(existencia.getMaterial() != null ? existencia.getMaterial().getId() : null)
                 .materialNombre(existencia.getMaterial() != null ? existencia.getMaterial().getNombre() : null)
+                .materialMarca(existencia.getMaterial() != null ? existencia.getMaterial().getMarca() : null)
+                .unidadMedida(existencia.getMaterial() != null ? existencia.getMaterial().getUnidadMedida() : null)
+                .tipoMaterial(existencia.getMaterial() != null ? existencia.getMaterial().getTipoMaterial() : null)
                 .build();
     }
 

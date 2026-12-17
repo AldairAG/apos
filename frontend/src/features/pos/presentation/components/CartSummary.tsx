@@ -1,53 +1,69 @@
-import { moneda } from "@/helpers/FormatHelpers";
-import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { MaterialIcons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
+import { moneda } from "@/helpers/FormatHelpers";
+import { PALETTE } from "@/types/colors";
 import useCart from "../hook/useCart";
-import ModalCart from "./ModalCart";
 
-export default function CartSummary() {
+interface CartSummaryProps {
+  onOpenCart: () => void;
+}
 
-    const { carrito, subtotal } = useCart();
-    const [mostrarCarrito, setMostrarCarrito] = useState(false);
-    const [carritoVacio, setCarritoVacio] = useState(carrito.length === 0);
+export default function CartSummary({ onOpenCart }: CartSummaryProps) {
+  const { carrito, cantidadTotal, total, editingOrdenId } = useCart();
 
-    // Al vaciarse el carrito se cierra el modal para que no reaparezca con el siguiente producto.
-    if ((carrito.length === 0) !== carritoVacio) {
-        setCarritoVacio(carrito.length === 0);
-        if (carrito.length === 0) setMostrarCarrito(false);
-    }
+  if (carrito.length === 0 && !editingOrdenId) {
+    return null;
+  }
 
-    if (carrito.length === 0) {
-        return null;
-    }
-
-    const cantidadTotal = carrito.reduce((total, linea) => total + linea.cantidad, 0);
-
-    return (
-        <>
-            <Pressable
-                onPress={() => setMostrarCarrito(true)}
-                className="mx-4 mb-4 flex-row items-center justify-between rounded-xl border-2 border-[#1857B6] bg-[#EAF1FC] px-4 py-3"
+  return (
+    <View
+      className="border-t px-4 py-3"
+      style={{
+        backgroundColor: PALETTE.surfaceCard,
+        borderTopColor: PALETTE.border,
+      }}
+    >
+      <Pressable
+        onPress={onOpenCart}
+        className="flex-row items-center justify-between rounded-full px-4 py-3 active:opacity-85"
+        style={{ backgroundColor: PALETTE.primary }}
+      >
+        <View className="flex-row items-center gap-3">
+          <View
+            className="min-w-[26px] items-center justify-center rounded-full px-2 py-0.5"
+            style={{ backgroundColor: "rgba(255,255,255,0.22)" }}
+          >
+            <Text
+              className="text-xs font-bold"
+              style={{ color: PALETTE.onPrimary }}
             >
-                <View className="flex-row items-center gap-3">
-                    <View className="items-center justify-center rounded-full bg-[#1857B6] px-2 py-1 min-w-[28px]">
-                        <Text className="text-sm font-bold text-white">{cantidadTotal}</Text>
-                    </View>
-                    <View>
-                        <Text className="text-xs text-[#79747E]">Carrito</Text>
-                        <Text className="text-base font-bold text-[#1857B6]">{moneda(subtotal)}</Text>
-                    </View>
-                </View>
-                <View className="flex-row items-center gap-2">
-                    <Text className="text-xs font-medium text-[#1857B6]">Ver</Text>
-                    <Ionicons name="chevron-forward" size={16} color="#1857B6" />
-                </View>
-            </Pressable>
+              {cantidadTotal}
+            </Text>
+          </View>
+          <Text
+            className="text-sm font-semibold"
+            style={{ color: PALETTE.onPrimary }}
+          >
+            {editingOrdenId
+              ? `Editando orden #${editingOrdenId}`
+              : "Ver orden actual"}
+          </Text>
+        </View>
 
-            <ModalCart
-                mostrarCarrito={mostrarCarrito}
-                setMostrarCarrito={setMostrarCarrito}
-            />
-        </>
-    );
+        <View className="flex-row items-center gap-1.5">
+          <Text
+            className="text-sm font-bold"
+            style={{ color: PALETTE.onPrimary }}
+          >
+            {moneda(total)}
+          </Text>
+          <MaterialIcons
+            name="keyboard-arrow-up"
+            size={20}
+            color={PALETTE.onPrimary}
+          />
+        </View>
+      </Pressable>
+    </View>
+  );
 }
