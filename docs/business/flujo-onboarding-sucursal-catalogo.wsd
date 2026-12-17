@@ -1,0 +1,53 @@
+@startuml APOS_Flujo_Onboarding_Sucursal_Catalogo
+skinparam shadowing false
+skinparam roundcorner 8
+
+title APOS — Flujo de Alta de Sucursal hasta Producto con Extras
+
+|Administrador|
+start
+:Seleccionar Empresa existente\n(empresas);
+:Crear Sucursal\n(sucursales: empresa_id, nombre);
+
+|Sistema / Configuracion|
+:Definir configuraciones de sucursal\n(configuraciones: empresa_id, sucursal_id, clave, valor);
+:Crear categorias si no existen\n(categorias: MATERIAL, PRODUCTO, GASTO, INGRESO, RECETA);
+
+|Identidad / POS / Financiero|
+:Asignar Usuarios a la sucursal\n(usuarios: empresa_id, sucursal_id, rol);
+:Crear Cajas de la sucursal\n(cajas: sucursal_id, nombre, estado_caja = CERRADA);
+:Crear Mesas de la sucursal\n(mesas: sucursal_id, numero, nombre, estado = LIBRE);
+
+|Inventario|
+:Dar de alta Materiales / Insumos\n(materiales: empresa_id, categoria_id, unidad_medida, tipo_material,\nprecio_por_unidad, cantidad_por_unidad, precio_unitario);
+:Inicializar Existencias por sucursal\n(existencias: sucursal_id, material_id,\ncantidad_disponible, existencia_minima);
+
+if (¿El producto requiere sub-insumos elaborados?) then (Si)
+  |Catalogo|
+  :Crear Material producido\n(materiales: tipo_material = INTERMEDIO);
+  :Crear Receta\n(recetas: empresa_id, material_producido_id obligatorio,\ntiempo_preparacion, costo_total);
+  :Registrar pasos de preparacion\n(receta_procedimientos: receta_id, orden, procedimiento);
+  :Agregar Ingredientes de la receta\n(ingredientes: material_id, receta_id, producto_id = NULL, cantidad);
+  note right
+    Regla XOR en ingredientes:
+    pertenece a Producto O a Receta, nunca ambos.
+  end note
+endif
+
+|Catalogo|
+:Crear Producto\n(productos: empresa_id, categoria_id, nombre, precio,\naportacion_gastos_fijos, disponible = true);
+:Agregar Ingredientes del producto\n(ingredientes: material_id, producto_id, receta_id = NULL, cantidad);
+:Calcular costo_produccion,\nmargen_ganancia y markup;
+
+if (¿El producto admite extras / personalizaciones?) then (Si)
+  :Crear Modificador\n(modificadores: empresa_id, nombre);
+  repeat
+    :Crear Opcion del modificador\n(opciones: modificador_id, nombre, precio, costo, maximo,\nmaterial_id opcional para descuento de inventario);
+  repeat while (¿Agregar otra opcion?) is (Si)
+  :Asociar Modificador al Producto\n(producto_modificadores: producto_id, modificador_id);
+endif
+
+|Administrador|
+:Sucursal y Producto listos para operar en POS;
+stop
+@enduml

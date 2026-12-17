@@ -1,0 +1,76 @@
+@startuml APOS_Flujo_Orden_y_Venta
+skinparam shadowing false
+skinparam roundcorner 8
+
+title APOS — Flujo de Creacion de Orden, Preparacion y Venta
+
+|Mesero / Cajero|
+start
+:Iniciar nueva Orden\n(ordenes: sucursal_id, usuario_id, tipo,\nestado = PENDIENTE);
+
+if (¿tipo == EN_MESA?) then (Si)
+  |POS|
+  :Asignar mesa_id a la orden;
+  :Actualizar Mesa\n(mesas: estado = OCUPADA);
+else (PARA_LLEVAR / DELIVERY / RECOGER)
+  :mesa_id = NULL;
+endif
+
+|Mesero / Cajero|
+repeat
+  :Seleccionar Producto disponible\n(productos: disponible = true);
+  :Agregar linea en DetalleOrden\n(detalles_orden: orden_id, producto_id,\ncantidad, precio_unitario, subtotal, notas);
+  if (¿Agregar extras / modificadores?) then (Si)
+    :Seleccionar Opcion del Modificador\n(producto_modificadores -> opciones);
+    :Agregar linea en DetalleExtra\n(detalles_extra: detalle_orden_id, opcion_id,\ncantidad, precio_unitario, subtotal);
+  endif
+repeat while (¿Agregar otro producto?) is (Si)
+
+|POS|
+:Recalcular subtotal, descuento y total\nen ordenes;
+
+if (¿Orden cancelada antes de cobrar?) then (Si)
+  :Actualizar Orden\n(ordenes: estado = CANCELADA);
+  if (¿Tenia mesa asignada?) then (Si)
+    :Liberar Mesa\n(mesas: estado = LIBRE);
+  endif
+  stop
+endif
+
+|Cocina / Barra|
+:Transicionar Orden\nPENDIENTE -> EN_PREPARACION;
+:Preparar productos y extras;
+:Transicionar Orden\nEN_PREPARACION -> LISTA;
+:Entregar al cliente\nLISTA -> ENTREGADA;
+
+|Cajero|
+:Solicitar cobro en CorteCaja activo\n(cortes_caja: fecha_cierre IS NULL);
+
+|POS|
+:Generar Venta (1:1 con Orden)\n(ventas: orden_id UNIQUE, sucursal_id, corte_caja_id,\nusuario_id, subtotal, descuento, impuestos, total,\nestado_pago = PENDIENTE, fecha_venta);
+
+|Financiero|
+repeat
+  :Registrar Movimiento de cobro\n(movimientos: empresa_id, usuario_id, monto,\nmetodo_pago, estado = COMPLETADO);
+  :Registrar Ingreso asociado a Venta\n(ingresos: movimiento_id, venta_id,\ntipo_ingreso = VENTA);
+  if (¿Pago en efectivo de caja?) then (Si)
+    :Asignar corte_caja_id\n(cuenta_id = NULL);
+  else (Tarjeta / Transferencia a cuenta)
+    :Asignar cuenta_id y actualizar saldo\n(corte_caja_id = NULL);
+  endif
+  note right
+    Regla XOR en ingresos:
+    cuenta_id XOR corte_caja_id.
+    Soporta pagos divididos (1 Venta -> N Ingresos).
+  end note
+repeat while (¿Saldo pendiente por cubrir?) is (Si)
+
+|POS / Inventario|
+:Actualizar Venta\n(ventas: estado_pago = PAGADO);
+:Actualizar Orden\n(ordenes: estado = COBRADA);
+:Descontar insumos en Existencias de la sucursal\n(ingredientes de productos + materiales de opciones);
+if (¿Tenia mesa asignada?) then (Si)
+  :Liberar Mesa\n(mesas: estado = LIBRE);
+endif
+stop
+@enduml

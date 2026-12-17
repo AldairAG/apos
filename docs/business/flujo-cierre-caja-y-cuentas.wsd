@@ -1,0 +1,57 @@
+@startuml APOS_Flujo_Cierre_Caja_y_Cuentas
+skinparam shadowing false
+skinparam roundcorner 8
+
+title APOS — Flujo de Turno, Cierre de Caja y Manejo de Cuentas
+
+|Cajero / Supervisor|
+start
+:Seleccionar Caja de la sucursal\n(cajas: sucursal_id, estado_caja = CERRADA);
+:Abrir Caja\n(cajas: estado_caja = ABIERTA);
+:Crear CorteCaja (apertura de turno)\n(cortes_caja: caja_id, usuario_id,\nsaldo_inicial, fecha_apertura, fecha_cierre = NULL);
+
+if (¿Requiere fondeo inicial desde una Cuenta?) then (Si)
+  |Financiero|
+  :Registrar Movimiento + Transferencia\n(transferencias: cuenta_origen_id, corte_caja_destino_id,\ncorte_caja_origen_id = NULL, cuenta_destino_id = NULL);
+  :Descontar saldo en Cuenta origen;
+endif
+
+|Operacion del Turno|
+repeat
+  if (¿Tipo de operacion financiera?) then (Ingreso / Venta)
+    :Crear Movimiento + Ingreso\n(ingresos: tipo_ingreso = VENTA | ENTRADA,\ncuenta_id XOR corte_caja_id);
+  elseif (Egreso / Gasto o Compra) then (Egreso)
+    :Crear Movimiento + Egreso\n(egresos: tipo_egreso = GASTO | COMPRA | SALIDA,\ncategoria_id, cuenta_id XOR corte_caja_id);
+    if (¿Es compra de material?) then (Si)
+      :Registrar material_id, cantidad_compra\ny sucursal_id en egresos;
+      :Incrementar Existencia en la sucursal\n(existencias: sucursal_id, material_id);
+    endif
+  else (Transferencia)
+    :Crear Movimiento + Transferencia\n(transferencias: origen XOR destino entre\nCuenta y CorteCaja, origen <> destino);
+    note right
+      Ejemplos:
+      - Retiro parcial de CorteCaja -> Cuenta
+      - Traspaso entre Cuenta origen -> Cuenta destino
+      - Fondeo Cuenta -> CorteCaja
+    end note
+  endif
+repeat while (¿Continua el turno?) is (Si)
+
+|Cajero / Supervisor|
+:Iniciar cierre de caja;
+
+|Financiero|
+:Calcular totales del CorteCaja\n- ventas_totales\n- ingresos_totales\n- egresos_totales\n- gastos_totales\n- saldo_total = saldo_inicial + ingresos - egresos;
+:Cerrar CorteCaja\n(cortes_caja: fecha_cierre = NOW());
+:Actualizar Caja\n(cajas: saldo_anterior = saldo, saldo = saldo_total,\nestado_caja = CERRADA, closed_at = NOW());
+
+if (¿Depositar efectivo de cierre en Cuenta destino?) then (Si)
+  :Seleccionar Cuenta destino de la empresa\n(cuentas: empresa_id, cuenta_destino = true);
+  :Registrar Movimiento + Transferencia\n(transferencias: corte_caja_origen_id,\ncuenta_destino_id);
+  :Incrementar saldo en Cuenta destino\n(cuentas: saldo = saldo + monto);
+endif
+
+|Cajero / Supervisor|
+:Cierre de caja y saldos de cuentas actualizados;
+stop
+@enduml

@@ -1,0 +1,428 @@
+@startuml APOS_ER_Model
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title APOS — Modelo Entidad-Relación Objetivo (POS + Gestión Financiera)
+
+' =============================================================================
+' CONTEXTO: IDENTIDAD
+' =============================================================================
+package "identidad" {
+  entity "empresas" as empresa <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * nombre : VARCHAR(150)
+  }
+
+  entity "sucursales" as sucursal <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    * nombre : VARCHAR(150)
+  }
+
+  entity "usuarios" as usuario <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    sucursal_id : BIGINT <<FK>>
+    * nombre : VARCHAR(100)
+    apellido : VARCHAR(100)
+    * email : VARCHAR(150) <<UK>>
+    * password : VARCHAR(255)
+    telefono : VARCHAR(30)
+    lada : VARCHAR(10)
+    * rol : VARCHAR(30)
+    * active : BOOLEAN
+    fecha_registro : TIMESTAMP
+    ultimo_acceso : TIMESTAMP
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+  }
+}
+
+' =============================================================================
+' CONTEXTO: SISTEMA
+' =============================================================================
+package "sistema" {
+  entity "categorias" as categoria <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    * nombre : VARCHAR(100)
+    * tipo : VARCHAR(30)
+  }
+
+  entity "configuraciones" as configuracion <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    sucursal_id : BIGINT <<FK>>
+    * clave : VARCHAR(100)
+    * valor : TEXT
+    updated_at : TIMESTAMP
+  }
+}
+
+' =============================================================================
+' CONTEXTO: INVENTARIO
+' =============================================================================
+package "inventario" {
+  entity "materiales" as material <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    categoria_id : BIGINT <<FK>>
+    * nombre : VARCHAR(150)
+    marca : VARCHAR(100)
+    proveedor : VARCHAR(150)
+    cantidad_por_unidad : NUMERIC(12,4)
+    precio_por_unidad : NUMERIC(12,2)
+    precio_unitario : NUMERIC(12,4)
+    descripcion : TEXT
+    * unidad_medida : VARCHAR(30)
+    * tipo_material : VARCHAR(30)
+  }
+
+  entity "existencias" as existencia <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * sucursal_id : BIGINT <<FK, UK>>
+    * material_id : BIGINT <<FK, UK>>
+    * cantidad_disponible : NUMERIC(12,4)
+    existencia_minima : NUMERIC(12,4)
+    updated_at : TIMESTAMP
+  }
+}
+
+' =============================================================================
+' CONTEXTO: CATALOGO
+' =============================================================================
+package "catalogo" {
+  entity "productos" as producto <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    categoria_id : BIGINT <<FK>>
+    * nombre : VARCHAR(150)
+    * precio : NUMERIC(12,2)
+    costo_produccion : NUMERIC(12,2)
+    margen_ganancia : NUMERIC(12,2)
+    markup : NUMERIC(10,4)
+    aportacion_gastos_fijos : NUMERIC(10,4)
+    * disponible : BOOLEAN
+  }
+
+  entity "recetas" as receta <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    * material_producido_id : BIGINT <<FK>>
+    * nombre : VARCHAR(150)
+    descripcion : TEXT
+    tiempo_preparacion : NUMERIC(10,2)
+    costo_total : NUMERIC(12,2)
+  }
+
+  entity "receta_procedimientos" as receta_proc <<implementada>> {
+    * receta_id : BIGINT <<PK, FK>>
+    * orden : INT <<PK>>
+    --
+    * procedimiento : TEXT
+  }
+
+  entity "ingredientes" as ingrediente <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * material_id : BIGINT <<FK>>
+    producto_id : BIGINT <<FK>>
+    receta_id : BIGINT <<FK>>
+    * cantidad : NUMERIC(12,4)
+  }
+
+  entity "modificadores" as modificador <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    * nombre : VARCHAR(120)
+  }
+
+  entity "opciones" as opcion <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * modificador_id : BIGINT <<FK>>
+    material_id : BIGINT <<FK>>
+    * nombre : VARCHAR(120)
+    * precio : NUMERIC(12,2)
+    costo : NUMERIC(12,2)
+    maximo : INT
+  }
+
+  entity "producto_modificadores" as prod_mod <<implementada>> {
+    * producto_id : BIGINT <<PK, FK>>
+    * modificador_id : BIGINT <<PK, FK>>
+  }
+}
+
+' =============================================================================
+' CONTEXTO: POS
+' =============================================================================
+package "pos" {
+  entity "mesas" as mesa <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * sucursal_id : BIGINT <<FK>>
+    * numero : INT
+    * nombre : VARCHAR(80)
+    * estado : VARCHAR(30)
+  }
+
+  entity "ordenes" as orden <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * sucursal_id : BIGINT <<FK>>
+    mesa_id : BIGINT <<FK>>
+    * usuario_id : BIGINT <<FK>>
+    * tipo : VARCHAR(30)
+    * estado : VARCHAR(30)
+    * subtotal : NUMERIC(12,2)
+    descuento : NUMERIC(12,2)
+    * total : NUMERIC(12,2)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+  }
+
+  entity "detalles_orden" as detalle_orden <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * orden_id : BIGINT <<FK>>
+    * producto_id : BIGINT <<FK>>
+    * cantidad : INT
+    * precio_unitario : NUMERIC(12,2)
+    * subtotal : NUMERIC(12,2)
+    notas : TEXT
+  }
+
+  entity "detalles_extra" as detalle_extra <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * detalle_orden_id : BIGINT <<FK>>
+    * opcion_id : BIGINT <<FK>>
+    * cantidad : INT
+    * precio_unitario : NUMERIC(12,2)
+    * subtotal : NUMERIC(12,2)
+  }
+
+  entity "ventas" as venta <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * orden_id : BIGINT <<FK, UK>>
+    * sucursal_id : BIGINT <<FK>>
+    * corte_caja_id : BIGINT <<FK>>
+    * usuario_id : BIGINT <<FK>>
+    * subtotal : NUMERIC(12,2)
+    descuento : NUMERIC(12,2)
+    impuestos : NUMERIC(12,2)
+    * total : NUMERIC(12,2)
+    * estado_pago : VARCHAR(30)
+    * fecha_venta : TIMESTAMP
+  }
+}
+
+' =============================================================================
+' CONTEXTO: FINANCIERO
+' =============================================================================
+package "financiero" {
+  entity "cuentas" as cuenta <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    * nombre : VARCHAR(120)
+    * tipo : VARCHAR(30)
+    * saldo : NUMERIC(12,2)
+    * cuenta_destino : BOOLEAN
+  }
+
+  entity "cajas" as caja <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * sucursal_id : BIGINT <<FK>>
+    * nombre : VARCHAR(120)
+    * saldo : NUMERIC(12,2)
+    saldo_anterior : NUMERIC(12,2)
+    * estado_caja : VARCHAR(30)
+    closed_at : TIMESTAMP
+    updated_at : TIMESTAMP
+  }
+
+  entity "cortes_caja" as corte_caja <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * caja_id : BIGINT <<FK>>
+    * usuario_id : BIGINT <<FK>>
+    saldo_inicial : NUMERIC(12,2)
+    saldo_total : NUMERIC(12,2)
+    ventas_totales : NUMERIC(12,2)
+    ingresos_totales : NUMERIC(12,2)
+    egresos_totales : NUMERIC(12,2)
+    gastos_totales : NUMERIC(12,2)
+    * fecha_apertura : TIMESTAMP
+    fecha_cierre : TIMESTAMP
+  }
+
+  entity "movimientos" as movimiento <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * empresa_id : BIGINT <<FK>>
+    * usuario_id : BIGINT <<FK>>
+    * monto : NUMERIC(12,2)
+    descripcion : TEXT
+    metodo_pago : VARCHAR(30)
+    * estado : VARCHAR(30)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+  }
+
+  entity "ingresos" as ingreso <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * movimiento_id : BIGINT <<FK, UK>>
+    cuenta_id : BIGINT <<FK>>
+    corte_caja_id : BIGINT <<FK>>
+    venta_id : BIGINT <<FK>>
+    * tipo_ingreso : VARCHAR(30)
+  }
+
+  entity "egresos" as egreso <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * movimiento_id : BIGINT <<FK, UK>>
+    cuenta_id : BIGINT <<FK>>
+    corte_caja_id : BIGINT <<FK>>
+    sucursal_id : BIGINT <<FK>>
+    categoria_id : BIGINT <<FK>>
+    material_id : BIGINT <<FK>>
+    * tipo_egreso : VARCHAR(30)
+    cantidad_compra : NUMERIC(12,4)
+  }
+
+  entity "transferencias" as transferencia <<implementada>> {
+    * id : BIGSERIAL <<PK>>
+    --
+    * movimiento_id : BIGINT <<FK, UK>>
+    cuenta_origen_id : BIGINT <<FK>>
+    cuenta_destino_id : BIGINT <<FK>>
+    corte_caja_origen_id : BIGINT <<FK>>
+    corte_caja_destino_id : BIGINT <<FK>>
+  }
+}
+
+' =============================================================================
+' RELACIONES
+' =============================================================================
+
+' Identidad
+empresa ||--o{ sucursal : "tiene"
+empresa ||--o{ usuario : "emplea"
+sucursal |o--o{ usuario : "asigna"
+
+' Sistema
+empresa ||--o{ categoria : "define"
+empresa ||--o{ configuracion : "configura"
+sucursal |o--o{ configuracion : "sobrescribe"
+
+' Inventario
+empresa ||--o{ material : "administra"
+categoria |o--o{ material : "clasifica"
+sucursal ||--o{ existencia : "almacena"
+material ||--o{ existencia : "stock por sucursal"
+
+' Catalogo
+empresa ||--o{ producto : "ofrece"
+categoria |o--o{ producto : "agrupa"
+empresa ||--o{ receta : "posee"
+material ||--o{ receta : "producido por"
+receta ||--o{ receta_proc : "pasos"
+producto |o--o{ ingrediente : "compuesto por"
+receta |o--o{ ingrediente : "compuesta por"
+material ||--o{ ingrediente : "insumo"
+empresa ||--o{ modificador : "define"
+modificador ||--o{ opcion : "tiene"
+material |o--o{ opcion : "consume"
+producto ||--o{ prod_mod : ""
+modificador ||--o{ prod_mod : ""
+
+' POS
+sucursal ||--o{ mesa : "dispone"
+sucursal ||--o{ orden : "atiende"
+mesa |o--o{ orden : "ocupada por"
+usuario ||--o{ orden : "registra"
+orden ||--o{ detalle_orden : "contiene"
+producto ||--o{ detalle_orden : "linea"
+detalle_orden ||--o{ detalle_extra : "personaliza"
+opcion ||--o{ detalle_extra : "aplica"
+orden ||--o| venta : "genera"
+sucursal ||--o{ venta : "factura"
+corte_caja ||--o{ venta : "acumula"
+usuario ||--o{ venta : "cobra"
+
+' Financiero
+empresa ||--o{ cuenta : "posee"
+sucursal ||--o{ caja : "opera"
+caja ||--o{ corte_caja : "turnos/cortes"
+usuario ||--o{ corte_caja : "responsable"
+empresa ||--o{ movimiento : "registra"
+usuario ||--o{ movimiento : "crea"
+
+movimiento ||--o| ingreso : "especializa"
+cuenta |o--o{ ingreso : "recibe"
+corte_caja |o--o{ ingreso : "registra"
+venta |o--o{ ingreso : "pagos de venta"
+
+movimiento ||--o| egreso : "especializa"
+cuenta |o--o{ egreso : "debita"
+corte_caja |o--o{ egreso : "registra"
+sucursal |o--o{ egreso : "recibe insumo"
+categoria |o--o{ egreso : "clasifica"
+material |o--o{ egreso : "compra insumo"
+
+movimiento ||--o| transferencia : "especializa"
+cuenta |o--o{ transferencia : "origen"
+cuenta |o--o{ transferencia : "destino"
+corte_caja |o--o{ transferencia : "origen"
+corte_caja |o--o{ transferencia : "destino"
+
+note bottom of ingrediente
+  Regla XOR: un ingrediente pertenece
+  a un Producto O a una Receta, nunca ambos.
+end note
+
+note bottom of movimiento
+  Regla XOR: cada movimiento especializa
+  exactamente a un Ingreso, un Egreso
+  o una Transferencia.
+end note
+
+note bottom of ingreso
+  Regla CHECK (XOR): pertenece a una Cuenta
+  O a un Corte de Caja, nunca ambos.
+end note
+
+note bottom of egreso
+  Regla CHECK (XOR): pertenece a una Cuenta
+  O a un Corte de Caja, nunca ambos.
+  Si material_id está presente, sucursal_id
+  indica la sucursal destino en existencias.
+end note
+
+note bottom of transferencia
+  Regla CHECK:
+  - Origen: cuenta_origen_id XOR corte_caja_origen_id
+  - Destino: cuenta_destino_id XOR corte_caja_destino_id
+  - Origen <> Destino
+end note
+
+@enduml

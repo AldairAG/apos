@@ -2,64 +2,37 @@
   "version": "0.2.0",
   "configurations": [
     {
-      // 🚀 Backend Spring Boot
+      "name": "Backend",
       "type": "java",
-      "name": "Spring Boot-Application<apos>",
       "request": "launch",
-      "cwd": "${workspaceFolder}/backend", 
+      "cwd": "${workspaceFolder}/backend",
       "mainClass": "com.api.apos.AposApplication",
       "projectName": "apos",
       "args": "",
       "envFile": "${workspaceFolder}/.env"
     },
     {
-      // 🌐 Frontend React con Vite
-      "name": "Debug Vite (React)",
-      "type": "chrome",
-      "request": "launch",
-      "url": "http://localhost:5173", 
-      "webRoot": "${workspaceFolder}/frontend"
-    },
-    {
-      // 📱 Expo Web
-      "name": "Debug Expo Web",
+      "name": "Frontend",
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:8081",
       "webRoot": "${workspaceFolder}/frontend",
       "sourceMaps": true,
-      "sourceMapPathOverrides": {
-        "webpack:///./~/*": "${workspaceFolder}/frontend/node_modules/*",
-        "webpack:///./*": "${workspaceFolder}/frontend/*",
-        "webpack:///*": "*"
-      }
-    },
+      "preLaunchTask": "Expo Web: Start",
+      "resolveSourceMapLocations": [
+        "http://localhost:8081/**",
+        "${workspaceFolder}/frontend/**"
+      ]
+    }
+  ],
+  "compounds": [
     {
-      // 🤖 Expo Android
-      "name": "Debug Expo Android",
-      "type": "reactnative",
-      "request": "launch",
-      "platform": "android",
-      "cwd": "${workspaceFolder}/frontend",
-      "sourceMaps": true,
-      "enableDebug": true
-    },
-    {
-      // 🍎 Expo iOS (opcional)
-      "name": "Debug Expo iOS",
-      "type": "reactnative",
-      "request": "launch",
-      "platform": "ios",
-      "cwd": "${workspaceFolder}/frontend",
-      "sourceMaps": true,
-      "enableDebug": true
-    },
-    {
-      // 📱 Attach to Expo (para conectar a una app ya corriendo)
-      "name": "Attach to Expo",
-      "type": "reactnative",
-      "request": "attach",
-      "cwd": "${workspaceFolder}/frontend"
+      "name": "Fullstack: Backend + Frontend",
+      "configurations": [
+        "Backend",
+        "Frontend"
+      ],
+      "stopAll": true
     }
   ]
 }
