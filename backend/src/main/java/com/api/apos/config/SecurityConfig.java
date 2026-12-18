@@ -47,12 +47,17 @@ public class SecurityConfig {
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Permitir orígenes específicos (en producción, especificar dominios//dominios
-        // permitidos
-        // específicos)
-        configuration.setAllowedOriginPatterns(List.of("http://localhost:8081",
-                "http://vps-5600697-x.dattaweb.com/", "https://vps-5600697-x.dattaweb.com/",
-                "http://payglobal.vip/", "https://payglobal.vip/"));
+        // Orígenes sin trailing slash (Origin nunca incluye path).
+        // localhost:* cubre Expo web (8081) y otros puertos de desarrollo.
+        configuration.setAllowedOriginPatterns(List.of(
+                "http://localhost:*",
+                "http://127.0.0.1:*",
+                "https://kayro.tech",
+                "http://kayro.tech",
+                "http://vps-5600697-x.dattaweb.com",
+                "https://vps-5600697-x.dattaweb.com",
+                "http://payglobal.vip",
+                "https://payglobal.vip"));
 
         // Métodos HTTP permitidos
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
