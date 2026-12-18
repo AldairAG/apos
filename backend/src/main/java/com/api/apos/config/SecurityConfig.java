@@ -32,8 +32,8 @@ import com.api.apos.security.JwtAuthenticationFilter;
 public class SecurityConfig {
 
     @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
     }
 
     @Bean
@@ -44,49 +44,15 @@ public class SecurityConfig {
     }
 
     @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
-    }
-
-    @Bean
-    JwtAuthenticationFilter jwtAuthenticationFilter(JwtHelper jwtHelper, AuthService authService) {
-        return new JwtAuthenticationFilter(jwtHelper, authService);
-    }
-
-    @Bean
-    SecurityFilterChain filterChain(
-            HttpSecurity http,
-            AuthenticationProvider authenticationProvider,
-            JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
-        return http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                    // Endpoints públicos de autenticación
-                    .requestMatchers("/api/usuarios/auth/registro", "/api/usuarios/auth/login").permitAll()
-                    .requestMatchers("/ws/**").permitAll()
-
-                        // Swagger y documentación
-                        //.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-
-                        // Health check y actuator (si se usa)
-                        .requestMatchers("/actuator/**").permitAll()
-
-                        // Todos los demás endpoints requieren autenticación
-                        .anyRequest().authenticated())
-                .authenticationProvider(authenticationProvider)
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .build();
-    }
-
-    @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Permitir orígenes específicos (en producción, especificar dominios//dominios permitidos
+        // Permitir orígenes específicos (en producción, especificar dominios//dominios
+        // permitidos
         // específicos)
-        configuration.setAllowedOriginPatterns(List.of("http://localhost:8081/","http://vps-5600697-x.dattaweb.com/", "https://vps-5600697-x.dattaweb.com/", "http://payglobal.vip/", "https://payglobal.vip/"));
+        configuration.setAllowedOriginPatterns(List.of("http://localhost:8081",
+                "http://vps-5600697-x.dattaweb.com/", "https://vps-5600697-x.dattaweb.com/",
+                "http://payglobal.vip/", "https://payglobal.vip/"));
 
         // Métodos HTTP permitidos
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
@@ -104,5 +70,43 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", configuration);
 
         return source;
+    }
+
+    @Bean
+    SecurityFilterChain filterChain(
+            HttpSecurity http,
+            AuthenticationProvider authenticationProvider,
+            JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+        return http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        // Endpoints públicos de autenticación
+                        .requestMatchers("/api/usuarios/auth/registro", "/api/usuarios/auth/login").permitAll()
+                        .requestMatchers("/ws/**").permitAll()
+
+                        // Swagger y documentación
+                        // .requestMatchers("/swagger-ui/**", "/v3/api-docs/**",
+                        // "/swagger-ui.html").permitAll()
+
+                        // Health check y actuator (si se usa)
+                        .requestMatchers("/actuator/**").permitAll()
+
+                        // Todos los demás endpoints requieren autenticación
+                        .anyRequest().authenticated())
+                .authenticationProvider(authenticationProvider)
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
+    }
+
+    @Bean
+    JwtAuthenticationFilter jwtAuthenticationFilter(JwtHelper jwtHelper, AuthService authService) {
+        return new JwtAuthenticationFilter(jwtHelper, authService);
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }

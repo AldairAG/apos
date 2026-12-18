@@ -10,9 +10,8 @@ import type { ApiResponse, RequestData, UploadProgressEvent } from './apiTypes';
 const AUTH_TOKEN_KEY = 'auth_token';
 
 // Configuración base de la API mediante variable de entorno de Expo
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '') ||
-  'http://localhost:8080/api';
+//const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:8080/api';
+const API_BASE_URL = 'https://kayro.tech/api';
 
 // Rutas públicas que no requieren autenticación (alineadas con SecurityConfig)
 const PUBLIC_ROUTES = ['/usuarios/auth/registro', '/usuarios/auth/login'];
@@ -159,16 +158,16 @@ class ApiBase {
           },
           onUploadProgress: onUploadProgress
             ? (progressEvent) => {
-                const customEvent: UploadProgressEvent = {
-                  loaded: progressEvent.loaded,
-                  total: progressEvent.total,
-                  progress: progressEvent.total
-                    ? (progressEvent.loaded / progressEvent.total) * 100
-                    : 0,
-                  lengthComputable: progressEvent.lengthComputable,
-                };
-                onUploadProgress(customEvent);
-              }
+              const customEvent: UploadProgressEvent = {
+                loaded: progressEvent.loaded,
+                total: progressEvent.total,
+                progress: progressEvent.total
+                  ? (progressEvent.loaded / progressEvent.total) * 100
+                  : 0,
+                lengthComputable: progressEvent.lengthComputable,
+              };
+              onUploadProgress(customEvent);
+            }
             : undefined,
         }
       );
