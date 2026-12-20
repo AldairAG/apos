@@ -92,6 +92,10 @@ C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\financiero\trans
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\financiero\transferencia\TransferenciaController.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\financiero\transferencia\TransferenciaMapper.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\financiero\transferencia\usecase\RegistrarTransferenciaUseCase.java
+C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\health\ApiController.java
+C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\health\dto\ApiVersionResponse.java
+C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\health\dto\HealthResponse.java
+C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\health\HealthController.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\auth\AuthController.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\auth\AuthMapper.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\aplication\identidad\auth\dto\AuthResponse.java
@@ -299,7 +303,6 @@ C:\proyectos\apos\backend\src\main\java\com\api\apos\domain\sistema\categoria\en
 C:\proyectos\apos\backend\src\main\java\com\api\apos\domain\sistema\config\Configuracion.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\dto\PageResponse.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\dto\request\AuthRequest.java
-C:\proyectos\apos\backend\src\main\java\com\api\apos\dto\response\JwtResponse.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\helpers\ApiResponseWrapper.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\helpers\FileStorageService.java
 C:\proyectos\apos\backend\src\main\java\com\api\apos\helpers\JwtHelper.java

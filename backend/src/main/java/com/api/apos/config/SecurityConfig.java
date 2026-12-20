@@ -70,8 +70,8 @@ public class SecurityConfig {
                         // Swagger y documentación
                         //.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
 
-                        // Health check y actuator (si se usa)
-                        .requestMatchers("/actuator/**").permitAll()
+                        // Health check, version y actuator
+                        .requestMatchers("/api/health", "/api/version", "/actuator/**").permitAll()
 
                         // Todos los demás endpoints requieren autenticación
                         .anyRequest().authenticated())
