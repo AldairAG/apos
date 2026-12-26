@@ -9,9 +9,9 @@ services:
     networks:
       - main_network
     environment:
-      DB_URL: ${DB_URL}
-      DB_USER_NAME: ${DB_USER_NAME}
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_URL: jdbc:postgresql://vps-6639755-x.dattaweb.com/db_kayro
+      DB_USER_NAME: postgres
+      DB_PASSWORD: root
       SENDGRID_API_KEY: ${SENDGRID_API_KEY}
       APP_MASTER_PASSWORD: ${APP_MASTER_PASSWORD}
       TZ: Etc/GMT+6
@@ -19,5 +19,5 @@ services:
 
 networks:
   main_network:
-    external: true
+    external: true  
     name: kayro_main_network
