@@ -1,22 +1,23 @@
+
 services:
   apos-backend:
     build:
       context: backend
       dockerfile: Dockerfile
     ports:
-      - "8081:8081"
+      - "8081:8080"
     networks:
       - main_network
     environment:
-      DB_URL: jdbc:postgresql://vps-6639755-x.dattaweb.com/db_apos
-      DB_USER_NAME: postgres
-      DB_PASSWORD: root
-      SENDGRID_API_KEY: 7b2b43ebb13be494f1f1ab9382f425a0
-      APP_MASTER_PASSWORD: Masterglobal2026$
+      DB_URL: ${DB_URL}
+      DB_USER_NAME: ${DB_USER_NAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY}
+      APP_MASTER_PASSWORD: ${APP_MASTER_PASSWORD}
       TZ: Etc/GMT+6
     restart: always
 
 networks:
   main_network:
     external: true
-    name: main_network
+    name: kayro_main_network
