@@ -50,7 +50,7 @@ public class SecurityConfig {
         // Orígenes sin trailing slash (Origin nunca incluye path).
         // localhost:* cubre Expo web (8081) y otros puertos de desarrollo.
         configuration.setAllowedOriginPatterns(List.of(
-                "http://localhost:8081",
+                "http://localhost:8081/",
                 "http://127.0.0.1:*",
                 "https://kayro.tech",
                 "http://kayro.tech",
