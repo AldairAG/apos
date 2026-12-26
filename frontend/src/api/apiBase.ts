@@ -11,7 +11,7 @@ const AUTH_TOKEN_KEY = 'auth_token';
 
 // Configuración base de la API mediante variable de entorno de Expo
 //const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:8080/api';
-const API_BASE_URL = 'https://kayro.tech/apos/api';
+const API_BASE_URL = 'https://kayro.tech/api/apos';
 
 // Rutas públicas que no requieren autenticación (alineadas con SecurityConfig)
 const PUBLIC_ROUTES = ['/usuarios/auth/registro', '/usuarios/auth/login'];
